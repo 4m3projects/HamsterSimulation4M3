@@ -180,3 +180,35 @@ dialog.andy-dialog{padding:0;border:0;border-radius:20px;width:min(100%,760px);m
 @media(max-width:600px){dialog.andy-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}}
 @media(orientation:landscape) and (max-height:440px){dialog.andy-dialog{height:100dvh;border-radius:0}.andy-scene-body{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:13px;padding-block:4px}.andy-bubble::before{left:-9px;top:44%;transform:rotate(-45deg)}.andy-illustration img,.andy-illustration svg{max-height:58dvh}.andy-bubble h2{font-size:1.32rem}.andy-bubble p{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.andy-illustration img,.andy-illustration svg{animation:none!important}}
+
+/* The planning page scrolls normally. Only the inhabited home uses the entire viewport. */
+#habitat[hidden],.habitat-mode :is(#main,.topbar)[hidden],#habitat-turn[hidden],#habitat-house[hidden]{display:none}
+body.habitat-mode{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;overflow:hidden;background:#142b25;color:#faefd5}
+.habitat-mode .dock{position:static;inset:auto;min-width:0;gap:6px;padding:3px max(8px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));width:100%;margin:0}
+#habitat{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#1f3a30;}
+.habitat-head{display:flex;align-items:center;gap:5px;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:#182f28;border-bottom:1px solid #79917c}
+.habitat-label{margin-inline-end:auto;min-width:0}
+.habitat-label>span{display:block;color:#a8cca7;font-size:clamp(.53rem,2.4vw,.73rem);line-height:1.15;letter-spacing:.08em;font-weight:750}
+.habitat-label h1{font-size:clamp(1.02rem,3.8vw,1.58rem);line-height:1.08;margin:.12rem 0 0;color:#ffefcf;letter-spacing:-.02em}
+.habitat-views{display:flex;gap:3px}
+#habitat button{min-width:44px;min-height:44px;padding:.3rem .44rem;background:#27483b;color:#fff4da;border-color:#789682}
+#habitat button[aria-pressed=true]{background:#e5c785;border-color:#f6dfa4;color:#2d301d}
+.habitat-window{position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 48% 42%,#688270 1%,#3c5a4b 52%,#263d34 90%)}
+.habitat-window::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(3deg,#ffffff06 0 1px,transparent 1px 5px);}
+#habitat-scene{display:block;width:100%;height:100%;padding:clamp(2px,2.2vw,26px);filter:drop-shadow(0 11px 15px #10181255)}
+#habitat-scene [data-furniture=house]{cursor:pointer}
+.habitat-strip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;padding:3px max(8px,env(safe-area-inset-right)) 3px max(8px,env(safe-area-inset-left));background:#182f28;border-top:1px solid #789682}
+.habitat-strip p{font-size:clamp(.75rem,2.7vw,.96rem);line-height:1.28;margin:0;color:#fff1d2;min-height:2.56em;display:flex;align-items:center}
+#habitat-house{font-size:clamp(.74rem,2.7vw,.92rem);max-width:48vw}
+@media(min-width:730px){.habitat-head,.habitat-strip{padding-inline:max(18px,calc((100vw - 1200px)/2))}}
+@media(max-width:350px){.habitat-label>span{letter-spacing:0}.habitat-head{gap:3px}.habitat-strip{column-gap:5px}}
+@media(orientation:landscape) and (max-height:420px){#habitat-scene{padding:1px 4px}.habitat-strip p{min-height:2.2em}}
+#scene[data-bedding=true] #board .slot:not([data-zone=true]):not([data-item-kind=wheel]):not([data-item-kind=sand]){background:repeating-linear-gradient(27deg,#fff1ce3e 0 1px,transparent 1px 5px),radial-gradient(ellipse,#f4dcaf,#c09c71)}
+@media(orientation:landscape) and (max-height:420px){
+ #habitat{grid-template-columns:minmax(0,1fr) clamp(118px,29vw,184px);grid-template-rows:auto minmax(0,1fr)}
+ .habitat-head{grid-column:1/-1}
+ .habitat-window{grid-column:1;grid-row:2}
+ .habitat-strip{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:stretch;border-top:0;border-left:1px solid #6d8d78;padding-inline:7px;gap:8px}
+ .habitat-strip p{align-items:flex-start;min-height:4.7em}
+}
+@media(orientation:portrait) and (max-width:350px){.habitat-strip p{min-height:3.75em}}
