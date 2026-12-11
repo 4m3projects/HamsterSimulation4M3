@@ -101,7 +101,14 @@ function elevation(){
  area.append(svg);
 }
 function updatePlan(focusSlot){
- const scene=$('#scene');scene.dataset.view=s.view;scene.dataset.bedding=String(s.bedding);scene.dataset.vent=String(s.vent);
+ const scene=$('#scene');
+ const has=s.purchasedHousing;
+ $('.views').hidden=!has;$('#camera').hidden=!has;$('#measure').hidden=!has;
+ $('#waiting-plan').hidden=has;scene.dataset.empty=String(!has);
+ if(!has){
+  $('#board').hidden=true;$('#elevation').hidden=true;$('#place-tip').textContent='';
+  return;
+ }scene.dataset.view=s.view;scene.dataset.bedding=String(s.bedding);scene.dataset.vent=String(s.vent);
  $('#side-view').value=Object.hasOwn(sideNames,s.view)?s.view:'';
  all('button[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===s.view)));
  const board=$('#board');board.hidden=Object.hasOwn(sideNames,s.view);$('#elevation').hidden=!board.hidden;
@@ -113,12 +120,14 @@ function updatePlan(focusSlot){
    if(panning)return;
    if(aim&&!o){chosen=aim;if(tryPlace(i)){aim=null;refresh();}else updatePlan(i);}
    else slotDialog(i);
-  });b.className='slot';b.dataset.slot=i;b.dataset.zone=String(zone);b.dataset.occupied=String(Boolean(item));b.dataset.suggested=String(Boolean(aim&&!o&&canPlace(aim,i)));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
+  });b.className='slot';b.dataset.slot=i;b.dataset.zone=String(item==='sand');b.dataset.occupied=String(Boolean(item));b.dataset.suggested=String(Boolean(aim&&!o&&canPlace(aim,i)));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
   b.disabled=s.stage!==2||s.moved;
-  const mention=item?H.furniture[item].name:'frei';const display=item?(root?(zone?'Sandzone':(item==='house'?'Haus':item==='digbox'?'Buddelbox':H.furniture[item].name)):''):'';
+  const mention=item?H.furniture[item].name:'frei';const display=item?(root?(zone?'Sandzone':item==='sand'&&s.sandSize==='pair'?'2 Sandschalen':(item==='house'?'Haus':item==='digbox'?'Buddelbox':H.furniture[item].name)):''):'';
   b.setAttribute('aria-label',name+', '+mention+(root&&item==='house'&&s.waterOnHouse?', Wassernapf auf dem Dach':''));b.title=name+' · '+mention;
   if(root&&item){
    const group=el('span',undefined,'piece');group.append(icon(H.furniture[item].icon));
+   if(item==='sand'&&s.sandSize==='pair'){group.classList.add('double-sand');group.append(icon('sand'));}
+
    if(item==='house'&&s.waterOnHouse){const bowl=icon('water');bowl.classList.add('roof-bowl');group.append(bowl);}
    if(s.supports.includes(item)&&!s.bedding)group.append(el('span',undefined,'stilts'));
    b.append(group);
@@ -127,6 +136,8 @@ function updatePlan(focusSlot){
  });
  if(s.moved){const pet=icon('hamster',H.species[s.species].color);pet.id='resident';board.append(pet);}
  $('#measure').textContent=`${s.length} × ${s.width} × ${s.height} cm · ${format(s.length*s.width/10000)} m²`;
+ $('#measure').textContent+=s.bedding?' · Sand und Buddeleinstreu sind getrennt':'';
+
  $('#place-tip').textContent=status||(aim?`Platz für ${H.furniture[aim].name} wählen. Geeignete Felder sind markiert.`:'')||(s.bedding?s.depth+' cm Einstreu im Buddelbereich':s.stage===2?(board.hidden?'Zum Platzieren: 2D oder 3D wählen.':'Leerer Boden · Platz antippen und Zubehör wählen.'):'Innenmaße in Zentimetern');
  elevation();
  if(Number.isInteger(focusSlot))board.querySelector(`[data-slot="${focusSlot}"]`)?.focus({preventScroll:true});
@@ -141,14 +152,14 @@ function updateChecks(){
  }out.append(ul);
 }
 function updateButton(){
- const b=$('#next');b.textContent=['Weiter','Einrichten','Einstreuen','Einziehen','Eingezogen'][s.stage];
+ const b=$('#next');b.textContent=['Zum Einkauf',s.purchasedHousing?'Einrichten':'Zum Laden','Einstreuen','Einziehen','Eingezogen'][s.stage];
  b.disabled=s.stage===4;b.hidden=s.stage===4;b.onclick=next;
 }
 function guide(){
  const a=H.species[s.species];
  $('#benny').textContent=[
  'Hi, ich bin Andy, der KI-Hamster von 4M3. Such dir eine Hamsterart aus. Dein Hamster bekommt später ein Gehege ganz für sich allein.',
- `Länge mal Breite ergibt die Grundfläche. Für deinen Hamster planen wir im Spiel mindestens ${format(a.area/10000)} m² am Stück. ${a.tip}`,
+ `Such im Laden ein Gehege aus, leg es in den Warenkorb und bestell es. Für deinen Hamster planen wir im Spiel mindestens ${format(a.area/10000)} m² am Stück. ${a.tip}`,
  'Noch keine Einstreu! Plane erst die Plätze. Haus, Rad, Sandbad und schwere Verstecke stehen auf sicheren Stützen. So sackt nichts ab, wenn dein Hamster darunter buddelt.',
  'Jetzt kommt die Einstreu um die Stützen herum. Das Mehrkammernhaus liegt darunter: Lass den Eingang frei und mach das Dach erreichbar. Die Rad- und Sandzone bleiben frei.',
  'Geschafft! Jetzt kann dein Hamster in Ruhe sein neues Zuhause erkunden. Wenn mal ein echter Hamster einziehen soll, besprich den Plan vorher mit seiner Pflegestelle.'
@@ -158,7 +169,7 @@ function itemHint(item){
  const size=H.itemSize(s,item);
  if(item==='wheel')return `${H.furniture.wheel.tip} Für diese Art: mindestens ${H.species[s.species].wheel} cm Innendurchmesser. Lass vor dem Rad Platz zum Einsteigen.`;
  if(item==='hazel')return H.furniture.hazel.tip+' Reinige geeignete Zweige vor der Verwendung. Manche Pflegestellen erhitzen geeignetes, unbehandeltes Holz nach der Reinigung. Das macht ungeeignetes Holz nicht sicher. Lass das Holz trocken und kühl werden.';
- if(item==='sand')return `${H.furniture.sand.tip} ${s.species==='robo'?'Plane eine ganze freie Reihe ein: ein Drittel des Bodens.':'Die große Schale misst im Spiel 30 × 25 cm.'}`;
+ if(item==='sand')return `${H.furniture.sand.tip} ${s.species==='robo'?'Zwei Schalen mit zusammen etwa 50 × 40 cm Fläche funktionieren ebenso wie eine große Sandzone.':'Im Spiel wählen wir mindestens '+H.species[s.species].sand.join(' × ')+' cm.'}`;
  const where={house:'Das Haus kommt in den tiefen Buddelbereich, der Eingang bleibt frei.',hide:'Gut erreichbar auf dem Weg zwischen Haus und Futter platzieren.',water:'Auf einer sicheren, ebenen Fläche oder auf dem Hausdach aufstellen.',digbox:'An die Frontscheibe stellen, damit man beim Buddeln zuschauen kann.'}[item]||'';
  return [H.furniture[item].tip,where,size?`Stellfläche im Plan: etwa ${size.join(' × ')} cm.`:''].filter(Boolean).join(' ');
 }
@@ -166,77 +177,123 @@ function choose(item){chosen=item;status='';if(s.stage===2)$('#benny').textConte
 function canPlace(item,i){return H.place({...s,slots:[...s.slots]},item,i);}
 function startPlace(item){
  if(s.stage!==2||s.moved)return;
+ if(!H.owned(s,item)){openShop(categoryFor(item));return;}
  choose(item);aim=item;panning=false;
  if(Object.hasOwn(sideNames,s.view))setView('2d');else updatePlan();
  $('.preview').scrollIntoView({block:'start'});$('#board').querySelector('[data-suggested=true]')?.focus({preventScroll:true});
 }
-function equipmentFields(item,rootId){
+function categoryFor(item){return item==='wheel'?'wheels':item==='sand'?'sand':item==='cage'?'cages':'fittings';}
+function equipmentFields(item){
  const area=el('div',undefined,'equipment-fields');
- if(item==='wheel'){
-  const input=number('Laufrad: Innendurchmesser in cm','diameter',18,36);
-  input.querySelector('input').id=rootId+'-diameter';
-  const min=H.species[s.species].wheel;
-  const advised=button(`Passende Größe: ${min} cm wählen`,()=>{const v=input.querySelector('input');v.value=min;v.dispatchEvent(new Event('change'));});
-  area.append(input,advised,el('small','Wichtig: geschlossene, durchgehende Lauffläche ohne Sprossen.'));
- }else if(item==='sand'){
-  const input=select('Sandbad-Größe',[['small','Kleine Schale'],['large','Große Schale (30 × 25 cm)'],['zone','Sandzone (⅓ der Fläche)']],'sandSize');
-  input.querySelector('select').id=rootId+'-sand';
-  area.append(input);
+ if(item==='wheel'||item==='sand'){
+  const own=H.owned(s,item);
+  const choice=item==='wheel'?`Ø ${s.diameter} cm innen`:(H.sandOptions[s.sandSize]?.name||'');
+  area.append(el('p',own?'Vorhanden: '+choice+' · Für eine andere Größe bestellst du die passende Variante.':'Noch nicht bestellt.'),button(item==='wheel'?'Laufräder im Laden':'Sandbäder im Laden',()=>switchDialog(()=>openShop(categoryFor(item)))));
  }
  return area;
 }
 function openEquipment(item){
  const body=el('div',undefined,'equipment-panel'),note=el('p',itemHint(item));
- const idx=s.slots.indexOf(item);
+ const idx=s.slots.indexOf(item),have=H.owned(s,item);
  const actions=el('div',undefined,'tool-actions');
- const placeBtn=button(idx>=0?'Neuen Platz wählen':'Platz im Gehege wählen',()=>{H.acquire(s,item);persist();$('#dialog').addEventListener('close',()=>startPlace(item),{once:true});$('#dialog').close();});
- actions.append(placeBtn);
+ if(have)actions.append(button(idx>=0?'Neuen Platz wählen':'Platz im Gehege wählen',()=>switchDialog(()=>startPlace(item))));
+ else if(!['wheel','sand'].includes(item))actions.append(button('Im Zubehörladen suchen',()=>switchDialog(()=>openShop(categoryFor(item)))));
  if(idx>=0&&H.heavy.includes(item))actions.append(button(s.supports.includes(item)?'Stützen stehen':'Auf Stützen stellen',()=>{H.support(s,item);refresh();$('#dialog').close();}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(item))));
- if(item==='water'&&s.slots.includes('house'))actions.append(button('Napf aufs Haus stellen',()=>{H.onRoof(s);refresh();$('#dialog').close();}));
+ if(item==='water'&&have&&s.slots.includes('house'))actions.append(button('Napf aufs Haus stellen',()=>{H.onRoof(s);refresh();$('#dialog').close();}));
  if(idx>=0||item==='water'&&s.waterOnHouse)actions.append(button('Entfernen',()=>{H.remove(s,item);refresh();$('#dialog').close();}));
- body.append(note,equipmentFields(item,'item'),actions);
+ body.append(note,equipmentFields(item),actions);
  if(item==='hazel'){
   const source=el('a','Pflegestelle: Holzzubehör reinigen');source.href='https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/';source.target='_blank';source.rel='noopener';body.append(source);
  }
  openDialog(H.furniture[item].name,body);
 }
+function listCard(route,expanded=false){
+ const details=el('details',undefined,'shopping-list');details.open=expanded;
+ const list=H.shoppingList(s),missing=list.filter(x=>!x.have).length;
+ details.append(el('summary',`Einkaufsliste · ${missing?`${missing} fehlen`:'alles da'}`));
+ const ul=el('ul');
+ for(const item of list){
+  const li=el('li'),state=el('span',item.have?'✓ Vorhanden':item.pending?'Im Korb':'Fehlt','shopping-state');
+  if(item.have)state.classList.add('have');
+  const label=item.have?el('span',item.label):button(item.label,()=>route(item.pending?'cart':item.category));
+  li.append(label,state);ul.append(li);
+ }
+ details.append(ul);
+ return details;
+}
+function productDetail(p){
+ if(p.offer){const [l,w,h]=p.offer.size;return `${l} × ${w} × ${h} cm innen · ${format(l*w/10000)} m² · gesicherter Gitterdeckel`;}
+ if(p.diameter)return `${p.diameter} cm Innendurchmesser · geschlossene Lauffläche ohne Sprossen.`;
+ if(p.sandSize){
+  const a=H.sandOptions[p.sandSize];
+  if(p.sandSize==='pair')return 'Zwei nebeneinanderliegende Schalen, zusammen 50 × 40 cm Sandfläche. Die tiefe Einstreu bleibt getrennt.';
+  return a.size?`${a.size.join(' × ')} cm · etwa ${a.depth} cm Sandtiefe im Spiel.`:'Eine eigene Reihe mit Badesand. Der tiefe Buddelbereich bleibt getrennt.';
+ }
+ if(p.reject)return p.key==='wheel'?'Offene Sprossen statt durchgehender Lauffläche.':'Mit Duftzusatz.';
+ if(p.key==='bedding')return 'Unparfümiert. Damit kann dein Hamster stabile Gänge in der tiefen Einstreu anlegen.';
+ return itemHint(p.key);
+}
 function openShop(tab){
  let mode=tab;
- const body=el('div',undefined,'shop'),nav=el('div',undefined,'shop-nav'),feedback=el('p','Alles hier bleibt im Spiel. Es kostet kein echtes Geld.','shop-feedback'),items=el('div',undefined,'shop-stock');
+ const body=el('div',undefined,'shop'),nav=el('div',undefined,'shop-nav'),feedback=el('p','Alles hier bleibt im Spiel. Du brauchst weder Geld noch Punkte.','shop-feedback'),items=el('div',undefined,'shop-stock'),footer=el('div',undefined,'shop-footer');
+ const title=el('h3',undefined,'shop-heading');
  feedback.setAttribute('role','status');
- const cages=button('Gehege',()=>draw('cages')),fittings=button('Zubehör',()=>draw('fittings'));
- nav.append(cages,fittings);body.append(nav,feedback,items);
- function draw(which){
-  mode=which;cages.setAttribute('aria-pressed',String(which==='cages'));fittings.setAttribute('aria-pressed',String(which==='fittings'));items.replaceChildren();
-  if(which==='cages'){
-   for(const offer of H.offers){
-    const card=el('article',undefined,'shop-card'),[l,w,h]=offer.size;
-    const take=button('Im Spiel kaufen',()=>{
-     const r=H.enclosureOffer(s,offer,true);
-     if(!r.ok){feedback.textContent='Andy: Nein, das ist für deinen Hamster zu klein. '+r.reason;feedback.dataset.error='true';feedback.scrollIntoView({block:'nearest'});return;}
-     feedback.dataset.error='false';feedback.textContent=`Andy: ${l} × ${w} × ${h} cm passen. Der belüftete Deckel ist dabei.`;
-     status='Gehege aus dem Laden übernommen.';persist();render();card.dataset.bought='true';feedback.scrollIntoView({block:'nearest'});
-    });
-    take.setAttribute('aria-label',offer.name+' im Spiel kaufen');
-    card.append(el('strong',offer.name),el('p',`${l} × ${w} × ${h} cm · ${format(l*w/10000)} m²`),take);items.append(card);
+ const labels={cages:'Gehege',fittings:'Zubehör',wheels:'Laufräder',sand:'Sandbäder',list:'Einkaufsliste',cart:'Warenkorb'};
+ const tabs=Object.fromEntries(Object.entries(labels).map(([id,name])=>[id,button(name,()=>draw(id))]));
+ tabs.cart.id='show-cart';nav.append(...Object.values(tabs));body.append(nav,feedback,title,items,footer);
+ function tell(txt,error=false){feedback.textContent=txt;feedback.dataset.error=String(error);feedback.scrollIntoView({block:'nearest'});}
+ function draw(which,focus){
+  mode=which;
+  for(const [id,b] of Object.entries(tabs))b.setAttribute('aria-pressed',String(which===id));
+  tabs.cart.textContent=`Warenkorb (${s.cart.length})`;title.textContent=labels[which]||'Zubehör';
+  items.replaceChildren();footer.replaceChildren();
+  if(which==='list'){items.append(listCard(draw,true));}
+  else if(which==='cart'){
+   if(!s.cart.length)items.append(el('p','Dein Warenkorb ist leer. Such dir im Laden aus, was auf deiner Einkaufsliste steht.'));
+   for(const id of s.cart){
+    const p=H.products[id],a=el('article',undefined,'cart-line');
+    const remove=button('Entfernen',()=>{H.removeFromCart(s,id);persist();draw('cart','cart');tell(p.name+' aus dem Korb genommen.');});
+    remove.setAttribute('aria-label',p.name+' aus dem Warenkorb entfernen');
+    a.append(el('strong',p.name),remove);items.append(a);
    }
+   const order=button('Bestellen',()=>{
+    const r=H.orderCart(s);
+    if(!r.ok){tell('Andy: Nein. '+r.reason,true);return;}
+    status='Bestellung angekommen. Dein Zubehör ist im Vorrat.';persist();render();draw('list','list');tell(`Bestellung angekommen: ${r.n} ${r.n===1?'Artikel':'Artikel'}. Erst jetzt gehören sie dir.`);
+   });
+   order.id='place-order';order.className='order';order.disabled=!s.cart.length;
+   footer.append(el('span',s.cart.length+' im Warenkorb'),order);
   }else{
-   for(const [key,f] of Object.entries(H.furniture)){
+   if(which==='sand'){
+    const a=el('p',s.species==='robo'?'Sand und Buddeleinstreu sind getrennt. Für Roborowskis kannst du zwei Schalen mit zusammen etwa 50 × 40 cm Sandfläche oder eine breite Sandzone wählen.':'Wähle eine ausreichend große Schale. Das Sandbad ist zum Wälzen, die Einstreu zum Gängegraben.','shop-note');
+    items.append(a);
+   }
+   for(const p of Object.values(H.products).filter(x=>x.category===which)){
     const card=el('article',undefined,'shop-card');
-    const take=button(isPlaced(key)?'Eingerichtet':s.owned.includes(key)?'Im Vorrat':'In den Vorrat',()=>{
-     H.acquire(s,key);persist();take.textContent='Im Vorrat';take.disabled=true;feedback.dataset.error='false';feedback.textContent=f.name+' ist jetzt im Vorrat. Du kannst es beim Einrichten aufstellen.';refreshShopLabels();
+    const have=H.bought(s,p),pending=s.cart.includes(p.id);
+    const take=button(have?'Vorhanden':pending?'Im Korb':'In den Warenkorb',()=>{
+     const r=H.addToCart(s,p.id);
+     if(!r.ok){tell('Andy: Nein. '+r.reason,true);return;}
+     persist();draw(mode,p.id);tell(p.name+' liegt im Warenkorb. Noch nicht bestellt.');
     });
-    take.disabled=s.owned.includes(key);take.setAttribute('aria-label',f.name+' in den Vorrat');
-    card.append(el('strong',f.name),el('p',itemHint(key)),take);
-    if(s.stage===2)card.append(button('Platz wählen',()=>{H.acquire(s,key);persist();$('#dialog').addEventListener('close',()=>startPlace(key),{once:true});$('#dialog').close();}));
+    take.disabled=have||pending;take.dataset.product=p.id;
+    take.setAttribute('aria-label',p.name+(have?' vorhanden':pending?' im Warenkorb':' in den Warenkorb'));
+    if(p.key==='sand')card.append(icon('sand'));
+    else if(p.key==='wheel')card.append(icon('wheel'));
+    else if(Object.hasOwn(H.furniture,p.key))card.append(icon(H.furniture[p.key].icon));
+    card.append(el('strong',p.name),el('p',productDetail(p)),take);
     items.append(card);
    }
   }
+  if(which!=='cart')footer.append(el('span',s.cart.length+' im Warenkorb'),button('Warenkorb ansehen',()=>draw('cart','cart')));
+  if(focus)(tabs[focus]||items.querySelector(`[data-product="${focus}"]:not(:disabled)`)||tabs.cart).focus({preventScroll:true});
+  refreshShopLabels();
  }
  draw(mode);openDialog('Hamsterladen',body);
 }
 function refreshShopLabels(){
  const e=$('#stock-count');if(e)e.textContent=availableStock()+' im Vorrat';
+ const c=$('#cart-shortcut');if(c)c.textContent=`Warenkorb (${s.cart.length})`;
 }
 function isPlaced(item){return s.slots.includes(item)||item==='water'&&s.waterOnHouse;}
 function availableStock(){return s.owned.filter(item=>!isPlaced(item)).length;
@@ -244,7 +301,7 @@ function availableStock(){return s.owned.filter(item=>!isPlaced(item)).length;
 function refresh(){persist();updatePlan();updateChecks();updateButton();refreshTools();refreshShopLabels();}
 function refreshTools(){
  const b=$('#set-support');if(b){const placed=s.slots.includes(chosen);b.disabled=!placed||!H.heavy.includes(chosen)||s.supports.includes(chosen);b.textContent=s.supports.includes(chosen)?'Stützen stehen':'Auf Stützen stellen';}
- const roof=$('#set-roof');if(roof){roof.disabled=!s.slots.includes('house')||s.waterOnHouse;roof.textContent=s.waterOnHouse?'Napf steht auf dem Haus':'Napf aufs Haus stellen';}
+ const roof=$('#set-roof');if(roof){roof.disabled=!H.owned(s,'water')||!s.slots.includes('house')||s.waterOnHouse;roof.textContent=s.waterOnHouse?'Napf steht auf dem Haus':'Napf aufs Haus stellen';}
 }
 function slotDialog(i){
  if(s.stage!==2||s.moved)return;
@@ -257,12 +314,12 @@ function slotDialog(i){
   controls.append(el('p',itemHint(key)));
   if(['wheel','sand'].includes(key))controls.append(equipmentFields(key,'slot'));
   if(H.heavy.includes(key)&&!s.supports.includes(key))controls.append(act('Auf Stützen stellen',()=>{H.support(s,key);status='Stützen gesetzt: '+H.furniture[key].name+'.';}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(key))));
-  if(key==='house'&&!s.waterOnHouse)controls.append(act('Napf aufs Haus stellen',()=>{H.onRoof(s);status='Der Napf steht jetzt auf dem Mehrkammernhaus.';}));
+  if(key==='house'&&H.owned(s,'water')&&!s.waterOnHouse)controls.append(act('Napf aufs Haus stellen',()=>{H.onRoof(s);status='Der Napf steht jetzt auf dem Mehrkammernhaus.';}));
   if(key==='house'&&s.waterOnHouse)controls.append(act('Napf vom Dach nehmen',()=>{H.remove(s,'water');status='Wassernapf entfernt.';}));
   controls.append(act('Anderswo hinstellen',()=>{choose(key);aim=key;status='';}),act('Entfernen',()=>{H.remove(s,key);status=H.furniture[key].name+' entfernt.';}));
  }else{
   controls.append(el('p','Wähle, was hier stehen soll. Große Gegenstände brauchen mehrere freie Felder.'));
-  for(const [key,f] of Object.entries(H.furniture).sort(([a],[b])=>Number(s.owned.includes(b))-Number(s.owned.includes(a))||Number(b===chosen)-Number(a===chosen))){
+  for(const [key,f] of Object.entries(H.furniture).filter(([id])=>H.owned(s,id)).sort(([a],[b])=>Number(s.owned.includes(b))-Number(s.owned.includes(a))||Number(b===chosen)-Number(a===chosen))){
    const card=el('div',undefined,'placement-option');
    const b=act(f.name,()=>{choose(key);aim=null;tryPlace(i);});b.disabled=!canPlace(key,i);
    const size=key==='wheel'?`Ø ${s.diameter} cm`:H.itemSize(s,key)?.join(' × ')+' cm';
@@ -270,7 +327,7 @@ function slotDialog(i){
    card.append(b,el('small',b.disabled?'Passt hier nicht':(isPlaced(key)?'Versetzen':s.owned.includes(key)?'Im Vorrat':'Aus dem Laden holen')+' · '+label));
    controls.append(card);
   }
-  controls.append(button('Laufradgröße ändern',()=>{switchEquipment('wheel');}));
+  controls.append(button('Zum Zubehörladen',()=>switchDialog(()=>openShop('fittings'))));
  }
  openDialog(o?H.furniture[o.item].name:H.positions[i],controls);
 }
@@ -305,7 +362,7 @@ function tryPlace(index){
  if(H.place(s,chosen,index)){
   status=`${H.furniture[chosen].name}: ${H.positions[index].toLowerCase()} platziert.`;persist();return true;
  }
- status='Das passt hier nicht. Größere Dinge brauchen mehrere freie Felder.';return false;
+ status=H.owned(s,chosen)?'Das passt hier nicht. Größere Dinge brauchen mehrere freie Felder.':'Bestelle dieses Zubehör erst im Laden.';return false;
 }
 function place(index,focus){
  if(tryPlace(index))aim=null;
@@ -313,29 +370,26 @@ function place(index,focus){
 }
 function render(focus=false){
  const work=$('#form'),a=H.species[s.species];work.replaceChildren();document.body.dataset.stage=s.stage;
- $('#work-title').textContent=['Wähle deinen Hamster','Plane das Gehege','Richte das leere Gehege ein','Fülle die Einstreu ein','Willkommen zu Hause!'][s.stage];
+ $('#work-title').textContent=['Wähle deinen Hamster','Kaufe das Gehege ein','Richte das leere Gehege ein','Fülle die Einstreu ein','Willkommen zu Hause!'][s.stage];
  all('[data-step]').forEach(b=>{b.disabled=s.moved||Number(b.dataset.step)>s.stage;b.removeAttribute('aria-current');if(Number(b.dataset.step)===s.stage)b.setAttribute('aria-current','step');});
  if(s.stage===0){
   const grid=el('div',undefined,'species');
   for(const [key,value] of Object.entries(H.species)){
-   const b=button('',()=>{if(s.species!==key){s.species=key;H.applyPreset(s);s.depth=H.species[key].depth;s.bedding=false;}persist();render();$('#hamster-'+key).focus({preventScroll:true});});
+   const b=button('',()=>{if(s.species!==key){s.species=key;if(!s.purchasedHousing)H.applyPreset(s);s.depth=H.species[key].depth;s.bedding=false;}persist();render();$('#hamster-'+key).focus({preventScroll:true});});
    b.id='hamster-'+key;b.append(icon('hamster',value.color),el('span',value.name));b.setAttribute('aria-pressed',String(s.species===key));grid.append(b);
   }work.append(grid);
  }else if(s.stage===1){
-  const row=el('div',undefined,'dim-list');row.append(number('Länge (cm)','length',60,220),number('Breite (cm)','width',35,120),number('Höhe (cm)','height',40,100));
-  const preset=button('Vorschlag: '+a.preset.join(' × ')+' cm',()=>{H.applyPreset(s);s.bedding=false;persist();render();$('#preset').focus({preventScroll:true});});preset.id='preset';
   const shop=button('Gehege im Laden ansehen',()=>openShop('cages'));shop.className='shop-launch';
-  work.append(shop,preset,row,select('Abdeckung',[['closed','Geschlossener Deckel'],['vented','Gesicherter Gitterdeckel']],'cover'));
-  const cover=$('#cover');cover.value=s.vent?'vented':'closed';cover.onchange=()=>{s.vent=cover.value==='vented';persist();updatePlan();updateChecks();};
+  if(s.purchasedHousing)work.append(el('p',`Bestellt: ${s.length} × ${s.width} × ${s.height} cm innen mit belüftetem Deckel.`,'order-status'));
+  else work.append(el('p','Ohne bestelltes Gehege bleibt der Bauplan geschlossen. Suche im Laden eine passende Größe.','compact'));
+  work.append(shop);
  }else if(s.stage===2){
   const inv=el('div',undefined,'inventory'),loc=el('div',undefined,'location'),label=el('label','Stellplatz','field');label.htmlFor='placement';
-  for(const [key,v] of Object.entries(H.furniture)){const b=button(v.name,()=>{choose(key);refreshTools();});b.dataset.item=key;b.setAttribute('aria-pressed',String(chosen===key));inv.append(b);}
+  for(const [key,v] of Object.entries(H.furniture).filter(([id])=>H.owned(s,id))){const b=button(v.name,()=>{choose(key);refreshTools();});b.dataset.item=key;b.setAttribute('aria-pressed',String(chosen===key));inv.append(b);}
   const tip=el('p',H.furniture[chosen].tip,'compact');tip.id='item-tip';
   const cabinet=el('details',undefined,'catalog');cabinet.append(el('summary','Zubehörliste und Platzwahl'),inv,tip,loc);
   const options=el('select');options.id='placement';H.positions.forEach((n,i)=>{const o=el('option',n);o.value=i;options.append(o);});
   label.append(options);loc.append(label,button('Platzieren',()=>place(Number(options.value),false)));
-  const controls=el('div',undefined,'setup-options');controls.append(select('Sandbad',[['small','Kleine Schale'],['large','Große Schale (30 × 25 cm)'],['zone','Sandzone (⅓ der Fläche)']],'sandSize'),
-  number('Laufrad innen (cm)','diameter',18,36));
   const actions=el('div',undefined,'tool-actions');
   const supports=button('Auf Stützen stellen',()=>{if(H.support(s,chosen)){status='Stützen gesetzt: '+H.furniture[chosen].name+'.';refresh();}});supports.id='set-support';
   const roof=button('Napf aufs Haus stellen',()=>{if(H.onRoof(s)){status='Der Napf steht jetzt auf dem Mehrkammernhaus.';refresh();}});roof.id='set-roof';
@@ -346,20 +400,25 @@ function render(focus=false){
   const stock=el('span',availableStock()+' im Vorrat','compact');stock.id='stock-count';
   supply.append(shop,button('Selber bauen',()=>openWorkshop()),stock);
   const shortcuts=el('div',undefined,'equipment-shortcuts');
-  for(const key of ['wheel','house','sand','water'])shortcuts.append(button(key==='wheel'?'Laufrad einstellen':H.furniture[key].name,()=>openEquipment(key)));
-  work.append(el('p','Tippe auf einen Platz im Plan oder wähle Zubehör. Andy erklärt Größe und Aufstellung.','compact'),supply,shortcuts,controls,cabinet);
+  for(const key of ['wheel','house','sand','water'])shortcuts.append(button(key==='wheel'?'Laufrad ansehen':H.furniture[key].name,()=>openEquipment(key)));
+  work.append(el('p','Tippe auf einen Platz im Plan oder wähle Zubehör. Andy erklärt Größe und Aufstellung.','compact'),supply,shortcuts,cabinet);
  }else if(s.stage===3){
   const depth=number('Einstreu im Buddelbereich (cm)','depth',5,55);
   const spread=button('Einstreu verteilen',()=>{
    status=H.spread(s)?'Einstreu verteilt. Der Hauseingang bleibt frei.':'Prüfe zuerst die Streutiefe und ob die Einrichtung sicher steht.';
    refresh();
   });spread.id='spread';
-  work.append(depth,spread,el('p','Tiefe Einstreu hält Gänge stabil. Das eingegrabene Mehrkammernhaus bleibt über den Eingang erreichbar.','compact'));
+  if(s.purchasedBedding)work.append(depth,spread);else work.append(button('Einstreu im Laden ansehen',()=>openShop('fittings')));
+  work.append(el('p','Tiefe Einstreu hält Gänge stabil. Das eingegrabene Mehrkammernhaus bleibt über den Eingang erreichbar.','compact'));
  }else{
   const result=el('div',undefined,'result');result.append(el('p',a.name+' ist eingezogen.'),el('p','Kapitel 1 ist abgeschlossen. Füttern, Wasser wechseln und die tägliche Pflege folgen in einer späteren Version.'),button('Neu anfangen',confirmReset));work.append(result);
  }
+ if(s.stage>=1&&s.stage<4){
+  const shopbar=el('div',undefined,'order-bar'),cart=button(`Warenkorb (${s.cart.length})`,()=>openShop('cart'));cart.id='cart-shortcut';
+  shopbar.append(cart);work.append(shopbar,listCard(openShop,s.stage===1));
+ }
  if(s.stage<4){
-  const c=button(['Gehege planen','Zur Einrichtung','Weiter zur Einstreu','Hamster einziehen lassen'][s.stage],next);c.className='view-plan';work.append(c);
+  const c=button(['Zum Einkauf',s.purchasedHousing?'Zur Einrichtung':'Zum Laden','Weiter zur Einstreu','Hamster einziehen lassen'][s.stage],next);c.className='view-plan';work.append(c);
  }
  guide();updatePlan();updateChecks();updateButton();refreshTools();
  if(focus){const title=$('#work-title');title.focus({preventScroll:true});if(s.stage>0&&innerWidth<730)title.scrollIntoView({block:'nearest'});}
@@ -368,6 +427,7 @@ function go(n){s.stage=n;aim=null;panning=false;status='';persist();render(true)
 function next(){
  if(!liveReady||s.moved)return;
  if(s.stage===0)return go(1);
+ if(s.stage===1&&!s.purchasedHousing)return openShop('cages');
  const pending=H.checks(s).filter(c=>c.step<=s.stage&&!c.ok);
  if(pending.length){
   const first=pending[0];if(first.step<s.stage)go(first.step);
@@ -380,10 +440,10 @@ $('#close').onclick=()=>$('#dialog').close();
 $('#dialog').addEventListener('close',()=>{if(restoreSlot!==null){const i=restoreSlot;restoreSlot=null;$('#board').querySelector(`[data-slot="${i}"]`)?.focus({preventScroll:true});}else dialogFrom?.focus({preventScroll:true});});
 $('#help').onclick=()=>{
  const description=[
- 'Wähle einen Dsungaren, einen Roborowski oder einen Goldhamster. Tippe auf „Weiter“, dann legst du die Größe des Geheges fest.',
- 'Wähle im Laden ein Gehege oder trage die Innenmaße für deinen Eigenbau ein. 120 × 50 × 50 cm passen für den Zwerghamster, 160 × 65 × 60 cm zum großzügigen Lernziel für Goldhamster. Wähle einen belüfteten, gesicherten Deckel.',
- 'Tippe auf ein freies Feld oder wähle im Zubehörladen einen Gegenstand. Größere Dinge belegen mehrere Felder. Unter „Laufrad einstellen“ findest du den passenden Innendurchmesser. Tippe auf ein schweres Teil und wähle „Auf Stützen stellen“. In „Vorne“ oder „Hinten“ siehst du die Stützen auf dem Boden.',
- 'Erst jetzt verteilst du die Einstreu. Stelle die Tiefe ein, tippe „Einstreu verteilen“ und schau in der Seitenansicht nach. Wenn alle Häkchen da sind, kann dein Hamster einziehen.',
+ 'Wähle einen Dsungaren, einen Roborowski oder einen Goldhamster. Tippe auf „Weiter“, dann fängst du mit dem Einkauf an.',
+ 'Wähle im Laden ein passendes Gehege aus. Lege es in den Warenkorb und tippe dort auf „Bestellen“. Dann öffnet sich der Bauplan. In der Einkaufsliste siehst du, was noch fehlt.',
+ 'Bestelle Zubehör im Laden und tippe dann auf ein freies Feld. Nur bestellte Dinge sind im Vorrat. Größere Dinge belegen mehrere Felder. Unter „Laufrad ansehen“ findest du die passende Größe und die Varianten im Laden. Tippe auf ein schweres Teil und wähle „Auf Stützen stellen“. In „Vorne“ oder „Hinten“ siehst du die Stützen auf dem Boden.',
+ 'Bestelle grabfähige, staubarme Einstreu. Erst nach den Stützen verteilst du sie. Stelle die Tiefe ein, tippe „Einstreu verteilen“ und schau in der Seitenansicht nach. Wenn alle Häkchen da sind, kann dein Hamster einziehen.',
  'Du hast das Gehege eingerichtet. Dein Hamster ist eingezogen. Die tägliche Pflege kommt später.'
  ][s.stage];const sources=document.querySelector('.info details').cloneNode(true);
  openDialog('Hilfe',el('p',description),el('p','Unter „Seite“ wechselst du zwischen vorne, hinten, links und rechts. Mit + und − zoomst du. Aktiviere „Verschieben“, um den Plan zu ziehen. In 3D drehen die Pfeile, „Einpassen“ setzt die Kamera zurück.'),sources);
