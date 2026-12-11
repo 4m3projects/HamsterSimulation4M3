@@ -47,6 +47,7 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   await story().getByRole('heading',{name:'Hallo, schön, dass du da bist!'}).waitFor();
   assert.equal(await story().getByRole('link',{name:/Andys Sticker/}).getAttribute('href'),landing);
   await pose('06');assert.deepEqual(stickerRequests,['06']);
+  assert.equal(await p.locator('#andy-fallback').isVisible(),false);
   const motion=p.locator('#andy-motion'),hit=await motion.boundingBox();
   assert.ok(hit&&hit.width>=44&&hit.height>=44&&hit.x>=0&&hit.y+hit.height<=h);
   if(w===320){

@@ -52,20 +52,20 @@ function showAndyPortrait(){
  const animated=pose&&andyMotion&&!reducedAndy.matches;
  const src=animated?stickerHome+'andy-'+pose+'.png':stillAndy;
  const label=animated?'Sticker-Animation pausieren':'Sticker-Animation abspielen';
- motion.textContent=animated?'Ⅱ':'▶';motion.title=label;motion.setAttribute('aria-label',label);
+ motion.dataset.mode=animated?'pause':'play';motion.title=label;motion.setAttribute('aria-label',label);
  if(p.dataset.src===src)return;
- p.dataset.src=src;p.hidden=true;fallback.hidden=false;
+ p.dataset.src=src;p.hidden=true;fallback.removeAttribute('hidden');
  // Do not invite a pause until we actually have an animation, but keep the resume button focused and tappable.
  motion.hidden=!(pose&&!reducedAndy.matches&&(!animated||document.activeElement===motion));
  p.onload=()=>{
   if(p.dataset.src!==src||!p.naturalWidth)return;
-  p.hidden=false;fallback.hidden=true;
+  p.hidden=false;p.toggleAttribute('data-animated',p.src===src&&!!animated);fallback.setAttribute('hidden','');
   motion.hidden=!pose||reducedAndy.matches||(!!animated&&p.src!==src);
  };
  p.onerror=()=>{
   if(p.dataset.src!==src)return;
   if(p.src!==stillAndy){motion.hidden=true;p.src=stillAndy;return;}
-  p.hidden=true;fallback.hidden=false;
+  p.hidden=true;fallback.removeAttribute('hidden');
  };
  p.src=src;
  if(p.complete&&p.naturalWidth)p.onload();
@@ -100,7 +100,7 @@ $('#andy-read').onclick=()=>{
 $('#andy-dialog').addEventListener('close',()=>{
  stopAndyVoice();andyReading=false;const after=andyAfter,from=andyFrom;andyAfter=null;andyFrom=null;
  const p=$('#andy-portrait');
- p.onload=p.onerror=null;delete p.dataset.src;p.hidden=true;p.removeAttribute('src');$('#andy-fallback').hidden=false;$('#andy-motion').hidden=true;
+ p.onload=p.onerror=null;delete p.dataset.src;p.hidden=true;p.removeAttribute('src');$('#andy-fallback').removeAttribute('hidden');$('#andy-motion').hidden=true;
  after?.();if(from?.isConnected&&from!==document.body)from.focus({preventScroll:true});else $('#work-title').focus({preventScroll:true});
 });
 
