@@ -74,10 +74,10 @@ function elevation(){
   const slotPos=(i%4+(wide-1)/2+0.5)/4, d=Math.floor(i/4);
   const across=(d+.5)/3,near=sideways?i%4:d;
   const x=sideways?75+330*(right?1-across:across)+(near-1.5)*7:27+426*(back?1-slotPos:slotPos)+(back?-1:1)*(d-1)*7;
-  const supported=s.supports.includes(item);
+  const supported=s.supports.includes(item),bath=['sand','sand2','sand3'].includes(item);
   const under=['house','cork'].includes(item),height=supported?Math.round((item==='wheel'?9:under?20:25)*scale):0;
-  const y=floor-height,groundBed=bed&&!['wheel','sand'].includes(item),surface=groundBed?floor-bed+2:floor;
-  const width=item==='water'?28:item==='wheel'?56:item==='sand'?Math.min(103*wide,210):under?66:46;
+  const y=floor-height,groundBed=bed&&item!=='wheel'&&!bath,surface=groundBed?floor-bed+2:floor;
+  const width=item==='water'?28:item==='wheel'?56:bath?Math.min(103*wide,210):under?66:46;
   const zh=item==='wheel'?Math.max(41,s.diameter*scale):under?45:item==='water'?24:36;
   if(supported){
    const foot=bed&&groundBed?Math.min(y+7,surface+3):floor;
@@ -120,7 +120,7 @@ function updatePlan(focusSlot){
    if(panning)return;
    if(aim&&!o){chosen=aim;if(tryPlace(i)){aim=null;refresh();}else updatePlan(i);}
    else slotDialog(i);
-  });b.className='slot';b.dataset.slot=i;b.dataset.zone=String(item==='sand');b.dataset.occupied=String(Boolean(item));b.dataset.suggested=String(Boolean(aim&&!o&&canPlace(aim,i)));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
+  });b.className='slot';b.dataset.slot=i;b.dataset.zone=String(['sand','sand2','sand3'].includes(item));b.dataset.occupied=String(Boolean(item));b.dataset.suggested=String(Boolean(aim&&!o&&canPlace(aim,i)));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
   b.disabled=s.stage!==2||s.moved;
   const mention=item?H.furniture[item].name:'frei';const display=item?(root?(zone?'Sandzone':item==='sand'&&s.sandSize==='pair'?'2 Sandschalen':(item==='house'?'Haus':item==='digbox'?'Buddelbox':H.furniture[item].name)):''):'';
   b.setAttribute('aria-label',name+', '+mention+(root&&item==='house'&&s.waterOnHouse?', Wassernapf auf dem Dach':''));b.title=name+' · '+mention;
@@ -136,7 +136,9 @@ function updatePlan(focusSlot){
  });
  if(s.moved){const pet=icon('hamster',H.species[s.species].color);pet.id='resident';board.append(pet);}
  $('#measure').textContent=`${s.length} × ${s.width} × ${s.height} cm · ${format(s.length*s.width/10000)} m²`;
- $('#measure').textContent+=s.bedding?' · Sand und Buddeleinstreu sind getrennt':'';
+ const activeSand=H.sandArea(s);
+ if(activeSand)$('#measure').textContent+=` · Sand: ${activeSand.toLocaleString('de-DE')} cm²`;
+ if(s.bedding)$('#measure').textContent+=' · Buddeleinstreu getrennt';
 
  $('#place-tip').textContent=status||(aim?`Platz für ${H.furniture[aim].name} wählen. Geeignete Felder sind markiert.`:'')||(s.bedding?s.depth+' cm Einstreu im Buddelbereich':s.stage===2?(board.hidden?'Zum Platzieren: 2D oder 3D wählen.':'Leerer Boden · Platz antippen und Zubehör wählen.'):'Innenmaße in Zentimetern');
  elevation();
@@ -169,7 +171,7 @@ function itemHint(item){
  const size=H.itemSize(s,item);
  if(item==='wheel')return `${H.furniture.wheel.tip} Für diese Art: mindestens ${H.species[s.species].wheel} cm Innendurchmesser. Lass vor dem Rad Platz zum Einsteigen.`;
  if(item==='hazel')return H.furniture.hazel.tip+' Reinige geeignete Zweige vor der Verwendung. Manche Pflegestellen erhitzen geeignetes, unbehandeltes Holz nach der Reinigung. Das macht ungeeignetes Holz nicht sicher. Lass das Holz trocken und kühl werden.';
- if(item==='sand')return `${H.furniture.sand.tip} ${s.species==='robo'?'Zwei Schalen mit zusammen etwa 50 × 40 cm Fläche funktionieren ebenso wie eine große Sandzone.':'Im Spiel wählen wir mindestens '+H.species[s.species].sand.join(' × ')+' cm.'}`;
+ if(item==='sand')return `${H.furniture.sand.tip} ${s.species==='robo'?'Für den Roborowski planen wir im Spiel mindestens 2.000 cm² Sandfläche. Zwei Schalen mit je 25 × 40 cm kannst du getrennt aufstellen.':'Im Spiel wählen wir mindestens '+H.species[s.species].sand.join(' × ')+' cm.'}`;
  const where={house:'Das Haus kommt in den tiefen Buddelbereich, der Eingang bleibt frei.',hide:'Gut erreichbar auf dem Weg zwischen Haus und Futter platzieren.',water:'Auf einer sicheren, ebenen Fläche oder auf dem Hausdach aufstellen.',digbox:'An die Frontscheibe stellen, damit man beim Buddeln zuschauen kann.'}[item]||'';
  return [H.furniture[item].tip,where,size?`Stellfläche im Plan: etwa ${size.join(' × ')} cm.`:''].filter(Boolean).join(' ');
 }
@@ -182,12 +184,12 @@ function startPlace(item){
  if(Object.hasOwn(sideNames,s.view))setView('2d');else updatePlan();
  $('.preview').scrollIntoView({block:'start'});$('#board').querySelector('[data-suggested=true]')?.focus({preventScroll:true});
 }
-function categoryFor(item){return item==='wheel'?'wheels':item==='sand'?'sand':item==='cage'?'cages':'fittings';}
+function categoryFor(item){return item==='wheel'?'wheels':['sand','sand2','sand3'].includes(item)?'sand':item==='cage'?'cages':'fittings';}
 function equipmentFields(item){
  const area=el('div',undefined,'equipment-fields');
- if(item==='wheel'||item==='sand'){
+ if(['wheel','sand','sand2','sand3'].includes(item)){
   const own=H.owned(s,item);
-  const choice=item==='wheel'?`Ø ${s.diameter} cm innen`:(H.sandOptions[s.sandSize]?.name||'');
+  const choice=item==='wheel'?`Ø ${s.diameter} cm innen`:(item==='sand'?H.sandOptions[s.sandSize]?.name||'':H.furniture[item].name);
   area.append(el('p',own?'Vorhanden: '+choice+' · Für eine andere Größe bestellst du die passende Variante.':'Noch nicht bestellt.'),button(item==='wheel'?'Laufräder im Laden':'Sandbäder im Laden',()=>switchDialog(()=>openShop(categoryFor(item)))));
  }
  return area;
@@ -197,7 +199,7 @@ function openEquipment(item){
  const idx=s.slots.indexOf(item),have=H.owned(s,item);
  const actions=el('div',undefined,'tool-actions');
  if(have)actions.append(button(idx>=0?'Neuen Platz wählen':'Platz im Gehege wählen',()=>switchDialog(()=>startPlace(item))));
- else if(!['wheel','sand'].includes(item))actions.append(button('Im Zubehörladen suchen',()=>switchDialog(()=>openShop(categoryFor(item)))));
+ else if(!['wheel','sand','sand2','sand3'].includes(item))actions.append(button('Im Zubehörladen suchen',()=>switchDialog(()=>openShop(categoryFor(item)))));
  if(idx>=0&&H.heavy.includes(item))actions.append(button(s.supports.includes(item)?'Stützen stehen':'Auf Stützen stellen',()=>{H.support(s,item);refresh();$('#dialog').close();}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(item))));
  if(item==='water'&&have&&s.slots.includes('house'))actions.append(button('Napf aufs Haus stellen',()=>{H.onRoof(s);refresh();$('#dialog').close();}));
  if(idx>=0||item==='water'&&s.waterOnHouse)actions.append(button('Entfernen',()=>{H.remove(s,item);refresh();$('#dialog').close();}));
@@ -224,8 +226,11 @@ function listCard(route,expanded=false){
 function productDetail(p){
  if(p.offer){const [l,w,h]=p.offer.size;return `${l} × ${w} × ${h} cm innen · ${format(l*w/10000)} m² · gesicherter Gitterdeckel`;}
  if(p.diameter)return `${p.diameter} cm Innendurchmesser · geschlossene Lauffläche ohne Sprossen.`;
+ if(p.key==='sand2')return '25 × 40 cm innen · 1.000 cm². Separat aufstellbar und zusätzlich zur ersten Schale zu bestellen.';
+ if(p.key==='sand3')return '20 × 20 cm innen · 400 cm². Freiwillige Ergänzung. Kein Ersatz für die tiefe Buddeleinstreu.';
  if(p.sandSize){
   const a=H.sandOptions[p.sandSize];
+  if(p.sandSize==='tray')return '25 × 40 cm innen · 1.000 cm². Für den Robo im Spiel mit einer zweiten Schale ergänzen.';
   if(p.sandSize==='pair')return 'Zwei nebeneinanderliegende Schalen, zusammen 50 × 40 cm Sandfläche. Die tiefe Einstreu bleibt getrennt.';
   return a.size?`${a.size.join(' × ')} cm · etwa ${a.depth} cm Sandtiefe im Spiel.`:'Eine eigene Reihe mit Badesand. Der tiefe Buddelbereich bleibt getrennt.';
  }
@@ -265,10 +270,10 @@ function openShop(tab){
    footer.append(el('span',s.cart.length+' im Warenkorb'),order);
   }else{
    if(which==='sand'){
-    const a=el('p',s.species==='robo'?'Sand und Buddeleinstreu sind getrennt. Für Roborowskis kannst du zwei Schalen mit zusammen etwa 50 × 40 cm Sandfläche oder eine breite Sandzone wählen.':'Wähle eine ausreichend große Schale. Das Sandbad ist zum Wälzen, die Einstreu zum Gängegraben.','shop-note');
+    const a=el('p',s.species==='robo'?'Sand bleibt von der Buddeleinstreu getrennt. Für den Robo sind im Spiel mindestens 2.000 cm² Sandfläche vorgesehen. Bestelle zwei Schalen mit je 25 × 40 cm und stelle sie getrennt auf. Eine große Sandzone geht auch, mehr Sand ist freiwillig.':'Wähle eine ausreichend große Schale. Das Sandbad ist zum Wälzen, die Einstreu zum Gängegraben.','shop-note');
     items.append(a);
    }
-   for(const p of Object.values(H.products).filter(x=>x.category===which)){
+   for(const p of Object.values(H.products).filter(x=>x.category===which&&!x.legacy&&(s.species==='robo'||!(x.roboOnly||x.sandSize==='tray')))){
     const card=el('article',undefined,'shop-card');
     const have=H.bought(s,p),pending=s.cart.includes(p.id);
     const take=button(have?'Vorhanden':pending?'Im Korb':'In den Warenkorb',()=>{
@@ -278,7 +283,7 @@ function openShop(tab){
     });
     take.disabled=have||pending;take.dataset.product=p.id;
     take.setAttribute('aria-label',p.name+(have?' vorhanden':pending?' im Warenkorb':' in den Warenkorb'));
-    if(p.key==='sand')card.append(icon('sand'));
+    if(['sand','sand2','sand3'].includes(p.key))card.append(icon('sand'));
     else if(p.key==='wheel')card.append(icon('wheel'));
     else if(Object.hasOwn(H.furniture,p.key))card.append(icon(H.furniture[p.key].icon));
     card.append(el('strong',p.name),el('p',productDetail(p)),take);
@@ -323,7 +328,7 @@ function slotDialog(i){
    const card=el('div',undefined,'placement-option');
    const b=act(f.name,()=>{choose(key);aim=null;tryPlace(i);});b.disabled=!canPlace(key,i);
    const size=key==='wheel'?`Ø ${s.diameter} cm`:H.itemSize(s,key)?.join(' × ')+' cm';
-   const label=key==='sand'&&s.sandSize==='zone'?'⅓ der Fläche':size;
+   const label=key==='sand'&&s.sandSize==='zone'?'große Sandzone':size;
    card.append(b,el('small',b.disabled?'Passt hier nicht':(isPlaced(key)?'Versetzen':s.owned.includes(key)?'Im Vorrat':'Aus dem Laden holen')+' · '+label));
    controls.append(card);
   }

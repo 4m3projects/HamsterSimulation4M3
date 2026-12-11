@@ -42,7 +42,8 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   await add(key==='gold'?'wheel-30':key==='robo'?'wheel-25':'wheel-27');
   await tab('Sandbäder');
   await add('sand-small');await dialog().getByText(/Andy: Nein/).waitFor();
-  await add(key==='robo'?'sand-pair':key==='gold'?'sand-large':'sand-dwarf');
+  await add(key==='robo'?'sand-tray':key==='gold'?'sand-large':'sand-dwarf');
+  if(key==='robo')await add('sand-tray-second');
   await tab('Zubehör');
   for(const key1 of ['item-house','item-hide','item-water',...(key==='robo'?['item-digbox','item-hide2']:key==='gold'?['item-ceramic','item-slate']:[])])await add(key1);
   await basket();await p.locator('#board').waitFor({state:'hidden'});
@@ -53,9 +54,10 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   assert.equal(await p.locator('#depth').count(),0);
   assert.equal(await p.locator('#scene').getAttribute('data-bedding'),'false');
   if(key==='robo'){await click(p.getByRole('button',{name:'Laufrad ansehen'}));await dialog().getByText(/Vorhanden: Ø 25 cm/).waitFor();await tap('#close');}
-  const entries=key==='robo'?[[0,'Sandbad'],[2,'Mehrkammernhaus'],[3,'Laufrad'],[7,'Verstecke']]:key==='gold'?[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']]:[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']];
-  const house=key==='robo'?2:4;
+  const entries=key==='robo'?[[0,'Sandbad'],[3,'Zweite Sandschale'],[1,'Mehrkammernhaus'],[2,'Laufrad'],[6,'Verstecke']]:key==='gold'?[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']]:[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']];
+  const house=key==='robo'?1:4;
   for(const [i,n] of entries){await put(i,n);}
+  if(key==='robo')assert.match(await p.locator('#measure').textContent(),/Sand: 2\.000 cm²/);
   await tap('[data-slot="'+house+'"]');await click(dialog().getByRole('button',{name:'Napf aufs Haus stellen',exact:true}));await dialog().waitFor({state:'hidden'});
   assert.equal(await p.locator('#board .roof-bowl').count(),1);
   await moveOn();await p.getByText('Noch offen: Schwere Einrichtung gesichert.').waitFor();
@@ -69,7 +71,7 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   }
   if(key==='robo'){
    await put(10,'Buddelbox am Glas');await support(10);
-   await put(11,'Keramikversteck 2');await support(11);
+   await put(9,'Keramikversteck 2');await support(9);
   }
   if(key==='gold'){
    await put(6,'Keramikplatte');await support(6);

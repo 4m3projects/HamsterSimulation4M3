@@ -9,6 +9,8 @@ const furniture={
  house:{name:'Mehrkammernhaus',icon:'house',tip:'Ein Haus mit mehreren dunklen Kammern bietet getrennte Schlaf- und Vorratsplätze.'},
  wheel:{name:'Laufrad',icon:'wheel',tip:'Eine durchgehende Lauffläche ohne Sprossen schützt die Pfoten. Im passenden Rad bleibt der Rücken beim Laufen gerade.'},
  sand:{name:'Sandbad',icon:'sand',tip:'Im Sand kann sich der Hamster wälzen und sein Fell pflegen. Das ist kein Wasserbad.'},
+ sand2:{name:'Zweite Sandschale',icon:'sand',tip:'Diese Sandschale hat 25 × 40 cm Innenfläche und lässt sich getrennt vom ersten Sandbad aufstellen.'},
+ sand3:{name:'Zusätzliche Sandschale',icon:'sand',tip:'Diese kleine Zusatzschale bietet freiwillig mehr Sandfläche. Die tiefe Einstreu bleibt getrennt.'},
  hide:{name:'Verstecke',icon:'hide',tip:'Kork und Keramik geben deinem Hamster Deckung auf dem Weg durchs Gehege.'},
  hide2:{name:'Keramikversteck 2',icon:'hide',tip:'Ein zweites Versteck gibt unterwegs Deckung.'},
  hide3:{name:'Keramikversteck 3',icon:'hide',tip:'Verteile Verstecke so, dass zwischen ihnen Wege frei bleiben.'},
@@ -27,16 +29,18 @@ const offers=[
  {name:'Breites Gehege',size:[120,60,60]}, {name:'Großes Gehege',size:[160,65,60]},
  {name:'Extra viel Platz',size:[180,70,65]}
 ];
-const heavy=['house','wheel','sand','hide','hide2','hide3','cork','ceramic','slate','digbox'];
-const sandOptions={small:{name:'Kleine Sandschale',size:[18,16],depth:3},dwarf:{name:'Sandbad für Zwerghamster',size:[20,20],depth:5},large:{name:'Große Sandschale',size:[30,25],depth:10},pair:{name:'Zwei Sandschalen für Roborowski',size:[50,40],depth:7},zone:{name:'Sandzone im Gehege',size:null,depth:7}};
+const heavy=['house','wheel','sand','sand2','sand3','hide','hide2','hide3','cork','ceramic','slate','digbox'];
+const sandOptions={small:{name:'Kleine Sandschale',size:[18,16],depth:3},dwarf:{name:'Sandbad für Zwerghamster',size:[20,20],depth:5},large:{name:'Große Sandschale',size:[30,25],depth:10},tray:{name:'Erste Sandschale für Roborowski',size:[25,40],depth:7},pair:{name:'Zwei Sandschalen für Roborowski (alter Spielstand)',size:[50,40],depth:7},zone:{name:'Sandzone im Gehege',size:null,depth:7}};
 const products=Object.fromEntries([
  ...offers.map((offer,i)=>({id:'cage-'+i,key:'cage',category:'cages',name:offer.name,offer})),
  ...[20,25,27,30,32].map(diameter=>({id:'wheel-'+diameter,key:'wheel',category:'wheels',name:`Laufrad Ø ${diameter} cm`,diameter})),
  {id:'wheel-bars',key:'wheel',category:'wheels',name:'Laufrad mit Sprossen',reject:'Zwischen den Sprossen können Pfoten hängen bleiben. Wähle eine geschlossene Lauffläche.'},
- ...Object.entries(sandOptions).map(([sandSize,v])=>({id:'sand-'+sandSize,key:'sand',category:'sand',name:v.name,sandSize})),
+ ...Object.entries(sandOptions).map(([sandSize,v])=>({id:'sand-'+sandSize,key:'sand',category:'sand',name:v.name,sandSize,legacy:sandSize==='pair'})),
+ {id:'sand-tray-second',key:'sand2',category:'sand',name:'Zweite Sandschale für Roborowski',roboOnly:true},
+ {id:'sand-tray-extra',key:'sand3',category:'sand',name:'Zusätzliche Sandschale (20 × 20 cm)'},
  {id:'bedding-safe',key:'bedding',category:'fittings',name:'Grabfähige, staubarme Einstreu'},
  {id:'bedding-scent',key:'bedding',category:'fittings',name:'Parfümierte Einstreu',reject:'Nimm unparfümierte, staubarme Einstreu, in der Gänge halten.'},
- ...Object.entries(furniture).filter(([key])=>!['wheel','sand'].includes(key)).map(([key,f])=>({id:'item-'+key,key,category:'fittings',name:f.name}))
+ ...Object.entries(furniture).filter(([key])=>!['wheel','sand','sand2','sand3'].includes(key)).map(([key,f])=>({id:'item-'+key,key,category:'fittings',name:f.name}))
 ].map(p=>[p.id,p]));
 const needs=['cage',...required,'bedding'];
 const initial=()=>({version:3,species:'dsungare',view:'2d',stage:0,length:120,width:50,height:50,depth:25,vent:false,owned:[],supports:[],bedding:false,diameter:20,sandSize:'small',slots:Array(count).fill(null),waterOnHouse:false,moved:false,purchasedHousing:false,purchasedBedding:false,cart:[]});
@@ -56,7 +60,8 @@ function offered(s,p){
   if(height<a.height)return `Das Gehege ist zu niedrig. Plane mindestens ${a.height} cm Innenhöhe ein.`;
  }
  if(p.diameter&&p.diameter<a.wheel)return `Das Rad ist zu klein. Für diese Hamsterart planen wir mindestens ${a.wheel} cm Innendurchmesser ein, damit der Rücken beim Laufen gerade bleibt.`;
- if(p.sandSize&&!sandFits(s,p.sandSize))return s.species==='robo'?'Für Roborowskis ist diese Schale allein zu klein. Nimm zwei passende Schalen oder eine große, getrennte Sandzone.':`In der Schale fehlt Platz zum Wälzen. Wähle im Spiel mindestens ${a.sand.join(' × ')} cm für diese Hamsterart.`;
+ if((p.roboOnly||p.sandSize==='tray')&&s.species!=='robo')return 'Dieses Schalenpaar ist für den Roborowski-Bauplan gedacht. Für deine Hamsterart findest du passende Einzelschalen im Regal.';
+ if(p.sandSize&&p.sandSize!=='tray'&&!sandFits(s,p.sandSize))return s.species==='robo'?'Für Roborowskis ist diese Schale allein zu klein. Nimm zwei passende Schalen oder eine große, getrennte Sandzone.':`In der Schale fehlt Platz zum Wälzen. Wähle im Spiel mindestens ${a.sand.join(' × ')} cm für diese Hamsterart.`;
  return '';
 }
 function addToCart(s,id){
@@ -98,15 +103,16 @@ function bought(s,p){
  return true;
 }
 function shoppingList(s){
- return needs.map(key=>{
+ const needsTwo=s.species==='robo'&&(s.sandSize==='tray'||s.cart.includes('sand-tray'));
+ return (needsTwo?[...needs,'sand2']:needs).map(key=>{
   const label=key==='cage'?'Passendes Gehege':key==='bedding'?'Grabfähige Einstreu':furniture[key].name;
   let have=owned(s,key);
   if(key==='cage'&&have){const prev={size:[s.length,s.width,s.height]};have=s.vent&&!offered(s,{offer:prev});}
   if(key==='wheel'&&have)have=s.diameter>=species[s.species].wheel;
-  if(key==='sand'&&have)have=sandFits(s,s.sandSize);
+  if(key==='sand'&&have)have=s.species==='robo'&&s.sandSize==='tray'||sandFits(s,s.sandSize);
   const cartKey=s.cart.find(id=>products[id].key===key);
   return {key,label,have,pending:Boolean(!have&&cartKey&&!offered(s,products[cartKey])),
-   category:key==='cage'?'cages':key==='wheel'?'wheels':key==='sand'?'sand':'fittings'};
+   category:key==='cage'?'cages':key==='wheel'?'wheels':['sand','sand2','sand3'].includes(key)?'sand':'fittings'};
  });
 }
 
@@ -115,8 +121,20 @@ function sandFits(s,key){
  if(!o||!a)return false;
  return key==='zone'?s.species!=='robo'||s.length*s.width/3>=2000:o.size[0]>=a.sand[0]&&o.size[1]>=a.sand[1];
 }
+function sandArea(s){
+ const available=s.slots.includes('sand');
+ const shape=sandOptions[s.sandSize]?.size;
+ const zone=s.sandSize==='zone';
+ const main=available?(zone?Math.floor(s.length*s.width/3):shape?shape[0]*shape[1]:0):0;
+ return main+(s.slots.includes('sand2')?1000:0)+(s.slots.includes('sand3')?400:0);
+}
+function sandComplete(s){
+ return s.species==='robo'?s.slots.includes('sand')&&sandArea(s)>=2000:sandFits(s,s.sandSize);
+}
 function itemSize(s,item){
  if(item==='sand')return sandOptions[s.sandSize]?.size||null;
+ if(item==='sand2')return [25,40];
+ if(item==='sand3')return [20,20];
  const large=s.species==='gold';
  return ({house:large?[32,22]:[24,18],wheel:[s.diameter,14],hide:[17,12],hide2:[17,12],hide3:[17,12],cork:[32,14],ceramic:[18,15],slate:[21,13],digbox:[28,14],hazel:[24,12],water:[8,8]})[item]||null;
 }
@@ -221,8 +239,8 @@ function checks(s){
   {step:2,ok:required.every(k=>s.slots.includes(k)||(k==='water'&&s.waterOnHouse)),title:'Alle fünf Dinge eingerichtet',tip:'Mehrkammernhaus, Laufrad, Sandbad, Verstecke und Wassernapf gehören ins Gehege.'},
   {step:2,ok:heavy.every(k=>!s.slots.includes(k)||s.supports.includes(k)),title:'Schwere Einrichtung gesichert',tip:'Wähle Haus, Laufrad, Sandbad und das Keramikversteck nacheinander und setze sie auf standsichere Stützen, bevor die Einstreu hineinkommt.'},
   {step:2,ok:s.diameter>=a.wheel&&s.diameter+5<=s.height,title:'Passendes Laufrad',tip:`Wähle eine geschlossene Lauffläche und mindestens ${a.wheel} cm Innendurchmesser.`},
-  {step:2,ok:sandFits(s,s.sandSize),title:'Groß genug zum Sandbaden',tip:s.species==='robo'?'Wähle zwei Schalen mit zusammen etwa 50 × 40 cm Fläche oder eine große Sandzone. Der tiefe Buddelbereich bleibt getrennt.':`Wähle ein Sandbad ab ${a.sand.join(' × ')} cm oder eine Sandzone.`},
-  {step:2,ok:fit,title:'Platz für die Einrichtung',tip:'Größere Dinge brauchen mehrere freie Felder. Für eine Sandzone muss die ganze Reihe frei sein.'},
+  {step:2,ok:sandComplete(s),title:'Groß genug zum Sandbaden',tip:s.species==='robo'?'Plane im Spiel mindestens 2.000 cm² Sandfläche ein. Du kannst zwei Schalen mit je 25 × 40 cm getrennt aufstellen. Danach darf freiwillig noch mehr Sand dazu.':`Wähle ein Sandbad ab ${a.sand.join(' × ')} cm oder eine Sandzone.`},
+  {step:2,ok:fit,title:'Platz für die Einrichtung',tip:'Größere Dinge brauchen mehrere freie Felder. Für die große Sandzone muss die Reihe frei sein.'},
   {step:3,ok:s.purchasedBedding,title:'Einstreu bestellt',tip:'Kaufe grabfähige, unparfümierte Einstreu im Laden und schließe die Bestellung ab.'},
   {step:3,ok:s.depth>=a.depth&&s.height-s.depth>=15,title:'Grabfähige Einstreu',tip:`Mindestens ${a.depth} cm tief im zusammenhängenden Buddelbereich. Lass Platz nach oben und halte Rad und Sandzone frei.`},
   {step:3,kind:'spread',ok:s.bedding,title:'Einstreu ist verteilt',tip:'Tippe auf „Einstreu verteilen“. Schau, wie der Boden sich füllt und die Stützen darunter verschwinden.'}
@@ -243,5 +261,5 @@ function place(s,item,i){
  if(!nextCells.cells[anchor]||nextCells.cells[anchor].item!==item)return false;
  s.slots=next; if(item==='water')s.waterOnHouse=false;s.bedding=false;return true;
 }
-return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support,offers,products,sandOptions,needs,owned,bought,offered,addToCart,removeFromCart,orderCart,shoppingList,itemSize};
+return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support,offers,products,sandOptions,needs,owned,bought,offered,addToCart,removeFromCart,orderCart,shoppingList,itemSize,sandArea};
 });
