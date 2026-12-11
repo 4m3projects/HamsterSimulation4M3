@@ -41,6 +41,12 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   await add('wheel-bars');await dialog().getByText(/Andy: Nein.*Sprossen/).waitFor();
   await add(key==='gold'?'wheel-30':key==='robo'?'wheel-25':'wheel-27');
   await tab('Sandbäder');
+  await dialog().getByRole('complementary',{name:'Andy erklärt: Warum Sand wichtig ist'}).getByText(/wälzen und sein Fell pflegen/).waitFor();
+  if(key==='robo'){
+   await dialog().getByText(/Sand ist für Roborowskis ein natürlicher Untergrund/).waitFor();
+   const goal=dialog().getByRole('progressbar',{name:'Aufgestellte Sandfläche im Verhältnis zum Spielziel'});
+   assert.equal(await goal.getAttribute('value'),'0');
+  }else assert.equal(await dialog().getByRole('progressbar').count(),0);
   await add('sand-small');await dialog().getByText(/Andy: Nein/).waitFor();
   await add(key==='robo'?'sand-tray':key==='gold'?'sand-large':'sand-dwarf');
   if(key==='robo')await add('sand-tray-second');
@@ -57,7 +63,12 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   const entries=key==='robo'?[[0,'Sandbad'],[3,'Zweite Sandschale'],[1,'Mehrkammernhaus'],[2,'Laufrad'],[6,'Verstecke']]:key==='gold'?[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']]:[[1,'Sandbad'],[4,'Mehrkammernhaus'],[2,'Laufrad'],[3,'Verstecke']];
   const house=key==='robo'?1:4;
   for(const [i,n] of entries){await put(i,n);}
-  if(key==='robo')assert.match(await p.locator('#measure').textContent(),/Sand: 2\.000 cm²/);
+  if(key==='robo'){
+   assert.match(await p.locator('#measure').textContent(),/Sand: 2[.]000 cm²/);
+   await tap('[data-slot="0"]');await click(dialog().getByRole('button',{name:'Sandbäder im Laden'}));
+   await dialog().getByText('Aufgestellt: 2.000 cm² · Spielziel: 2.000 cm²',{exact:true}).waitFor();
+   await tap('#close');
+  }
   await tap('[data-slot="'+house+'"]');await click(dialog().getByRole('button',{name:'Napf aufs Haus stellen',exact:true}));await dialog().waitFor({state:'hidden'});
   assert.equal(await p.locator('#board .roof-bowl').count(),1);
   await moveOn();await p.getByText('Noch offen: Schwere Einrichtung gesichert.').waitFor();
