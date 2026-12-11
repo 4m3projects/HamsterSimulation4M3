@@ -7,25 +7,51 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
  for(const [w,h,key] of [[320,480,'robo'],[480,320,'dsungare'],[390,844,'gold'],[1280,800,'dsungare']]){
   const context=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600,deviceScaleFactor:1});
   const p=await context.newPage();p.setDefaultTimeout(7500);const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  if(w===320)await p.addInitScript(()=>{
+   let latest=[];
+   Object.defineProperty(window,'__testAndyVoice',{get:()=>latest});
+   class Line{constructor(text){this.text=text;}}
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:Line,configurable:true});
+   Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[{lang:'de-DE',localService:true}],speak:line=>latest.push(line.text),cancel:()=>{}},configurable:true});
+  });
   const click=locator=>w<600?locator.tap():locator.click();
   const tap=sel=>click(p.locator(sel));
   async function fill(id,value){await p.locator(id).fill(String(value));await p.locator(id).press('Tab');}
   const moveOn=()=>tap('#next');
-  const dialog=()=>p.getByRole('dialog');
+  const dialog=()=>p.locator('#dialog');
+  const story=()=>p.locator('#andy-dialog');
   async function put(i,name){
    await tap('[data-slot="'+i+'"]');await click(dialog().getByRole('button',{name,exact:true}));await dialog().waitFor({state:'hidden'});
   }
   async function support(i){
    await tap('[data-slot="'+i+'"]');await click(dialog().getByRole('button',{name:'Auf Stützen stellen',exact:true}));await dialog().waitFor({state:'hidden'});
   }
-  await p.goto(origin);assert.equal(await p.locator('#download').count(),0);await tap('#hamster-'+key);await moveOn();
+  await p.goto(origin);assert.equal(await p.locator('#download').count(),0);
+  await story().getByRole('heading',{name:'Hallo, schön, dass du da bist!'}).waitFor();
+  assert.equal(await story().getByRole('link',{name:/Andys Sticker/}).getAttribute('href'),'https://github.com/4m3projects/sticker4m3/tree/main/stickers/andy');
+  assert.match(await story().locator('#andy-portrait').getAttribute('src'),/sticker4m3\/main\/stickers\/andy\/andy-01[.]png$|bilder\/team\/andy-256[.]webp$/);
+  const sceneFoot=await p.locator('#andy-next').boundingBox();
+  assert.ok(sceneFoot&&sceneFoot.y+sceneFoot.height<=h+1);
+  if(w===320){
+   await tap('#andy-read');
+   assert.match(await p.evaluate(()=>window.__testAndyVoice[0]),/Hallo, schön, dass du da bist/);
+  }
+  await tap('#andy-next');await story().getByRole('heading',{name:'Im Laden helfe ich dir.'}).waitFor();
+  if(w===320)assert.match(await p.evaluate(()=>window.__testAndyVoice[1]),/Im Laden helfe ich dir/);
+  await tap('#andy-next');await story().waitFor({state:'hidden'});
+  await tap('#hamster-'+key);await moveOn();
   assert.equal(await p.locator('#board').isVisible(),false);
   assert.equal(await p.locator('#waiting-plan').isVisible(),true);
   await moveOn();await dialog().getByRole('heading',{name:'Hamsterladen'}).waitFor();
   const add=async id=>await click(p.locator('[data-product="'+id+'"]'));
   const tab=async name=>await click(dialog().getByRole('button',{name,exact:true}));
   const basket=async()=>await tap('#show-cart');
-  await add('cage-0');await dialog().getByText(/Andy: Nein.*Da fehlt Platz/).waitFor();
+  await add('cage-0');await story().getByRole('heading',{name:'Moment, das passt noch nicht!'}).waitFor();
+  await story().getByText(/Da fehlt Platz/).waitFor();
+  assert.equal(await story().locator('.andy-scene').getAttribute('data-pose'),'warning');
+  assert.equal(await dialog().locator('#show-cart').textContent(),'Warenkorb (0)');
+  await tap('#andy-next');await story().waitFor({state:'hidden'});
+  await dialog().getByText(/Andy: Nein.*Da fehlt Platz/).waitFor();
   await add(key==='gold'?'cage-3':'cage-1');
   assert.equal(await p.locator('#board').isVisible(),false);
   if(key==='robo'){
@@ -38,7 +64,7 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
    await tab('Gehege');await add('cage-1');
   }
   await tab('Laufräder');
-  await add('wheel-bars');await dialog().getByText(/Andy: Nein.*Sprossen/).waitFor();
+  await add('wheel-bars');await story().getByText(/Zwischen den Sprossen/).waitFor();await tap('#andy-next');await story().waitFor({state:'hidden'});
   await add(key==='gold'?'wheel-30':key==='robo'?'wheel-25':'wheel-27');
   await tab('Sandbäder');
   await dialog().getByRole('complementary',{name:'Andy erklärt: Warum Sand wichtig ist'}).getByText(/wälzen und sein Fell pflegen/).waitFor();
@@ -46,8 +72,11 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
    await dialog().getByText(/Sand ist für Roborowskis ein natürlicher Untergrund/).waitFor();
    const goal=dialog().getByRole('progressbar',{name:'Aufgestellte Sandfläche im Verhältnis zum Spielziel'});
    assert.equal(await goal.getAttribute('value'),'0');
+   await click(dialog().getByRole('button',{name:'Als Sprechblase ansehen'}));
+   await story().getByRole('heading',{name:'Warum braucht ein Robo mehr Sand?'}).waitFor();
+   await tap('#andy-next');await story().waitFor({state:'hidden'});
   }else assert.equal(await dialog().getByRole('progressbar').count(),0);
-  await add('sand-small');await dialog().getByText(/Andy: Nein/).waitFor();
+  await add('sand-small');await story().getByRole('heading',{name:'Moment, das passt noch nicht!'}).waitFor();await tap('#andy-next');await story().waitFor({state:'hidden'});
   await add(key==='robo'?'sand-tray':key==='gold'?'sand-large':'sand-dwarf');
   if(key==='robo')await add('sand-tray-second');
   await tab('Zubehör');
@@ -128,7 +157,7 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   assert.equal(await p.locator('#board .roof-bowl').count(),1);
   await moveOn();await p.getByRole('heading',{name:'Fülle die Einstreu ein'}).waitFor();
   await moveOn();await p.getByText('Noch offen: Einstreu bestellt.').waitFor();
-  await click(p.getByRole('button',{name:'Einstreu im Laden ansehen'}));await add('bedding-scent');await dialog().getByText(/Andy: Nein/).waitFor();
+  await click(p.getByRole('button',{name:'Einstreu im Laden ansehen'}));await add('bedding-scent');await story().getByText(/unparfümierte/).waitFor();await tap('#andy-next');await story().waitFor({state:'hidden'});
   await add('bedding-safe');await basket();await click(dialog().getByRole('button',{name:'Bestellen'}));await dialog().getByText(/Bestellung angekommen/).waitFor();
   await tap('#close');
   await moveOn();await p.getByText('Noch offen: Einstreu ist verteilt.').waitFor();

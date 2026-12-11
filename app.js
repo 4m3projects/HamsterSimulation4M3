@@ -7,6 +7,81 @@ let angle=-9,panX=0,panY=0,magnify=1,panning=false,drag=null,restoreSlot=null,ai
 const sideNames={front:'Vorne',back:'Hinten',left:'Links',right:'Rechts'};
 let s=H.initial(),chosen='house',status='',saveBlocked=false,liveReady=false,queue=Promise.resolve(),dialogFrom=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const stickerHome='https://raw.githubusercontent.com/4m3projects/sticker4m3/main/stickers/andy/';
+const sharedAndy='https://4m3projects.github.io/bilder/team/andy-256.webp';
+// Keep sticker artwork in Sticker4M3. Verify new pose paths there before adding them.
+const andyPoses={welcome:stickerHome+'andy-01.png',warning:sharedAndy,explain:sharedAndy,shop:stickerHome+'andy-01.png'};
+let andyLines=[],andyStep=0,andyFrom=null,andyAfter=null,andyReading=false,andySpeech=null;
+function introSeen(){
+ try{return localStorage.getItem('4m3-hamsterheim-andy-intro-v1')==='1';}catch{return false;}
+}
+function stopAndyVoice(){
+ if(andySpeech){andySpeech=null;window.speechSynthesis?.cancel();}
+}
+function readAndy(){
+ const speak=window.speechSynthesis,Voice=window.SpeechSynthesisUtterance;
+ const voice=speak?.getVoices?.().find(v=>v.localService&&/^de(?:[-_]|$)/i.test(v.lang));
+ const note=$('#andy-voice-status');
+ if(!voice||!Voice){
+  note.textContent='Auf diesem Gerät ist keine lokale deutsche Vorlesestimme verfügbar.';
+  return false;
+ }
+ stopAndyVoice();
+ const line=andyLines[andyStep],phrase=new Voice(line.title+'. '+line.text);phrase.voice=voice;phrase.lang=voice.lang;phrase.rate=.93;
+ andySpeech=phrase;
+ phrase.onend=()=>{if(andySpeech===phrase)andySpeech=null;};
+ phrase.onerror=()=>{if(andySpeech===phrase){andySpeech=null;andyReading=false;$('#andy-read').setAttribute('aria-pressed','false');note.textContent='Das Vorlesen hat auf diesem Gerät nicht geklappt.';}};
+ try{speak.speak(phrase);}catch{andySpeech=null;note.textContent='Das Vorlesen ist in diesem Browser nicht verfügbar.';return false;}
+ note.textContent='';return true;
+}
+function drawAndy(){
+ const line=andyLines[andyStep],p=$('#andy-portrait'),fallback=$('#andy-fallback');
+ $('.andy-scene').dataset.pose=line.pose;
+ $('#andy-scene-title').textContent=line.title;$('#andy-scene-text').textContent=line.text;
+ $('#andy-scene-count').textContent=andyLines.length>1?`${andyStep+1} von ${andyLines.length}`:'';
+ $('#andy-pose-mark').textContent=line.pose==='warning'?'!':line.pose==='explain'?'i':'';
+ $('#andy-next').textContent='Weiter';
+ $('#andy-stickers').hidden=!['welcome','shop'].includes(line.pose);
+ const src=andyPoses[line.pose]||sharedAndy;
+ if(p.dataset.src!==src){
+  p.dataset.src=src;p.hidden=true;fallback.hidden=false;
+  p.onload=()=>{p.hidden=false;fallback.hidden=true;};
+  p.onerror=()=>{if(p.src!==sharedAndy&&p.dataset.src===src){p.src=sharedAndy;return;}p.hidden=true;fallback.hidden=false;};
+  p.src=src;
+  if(p.complete&&p.naturalWidth){p.hidden=false;fallback.hidden=true;}
+ }
+ if(andyReading&&!readAndy()){andyReading=false;$('#andy-read').setAttribute('aria-pressed','false');}
+}
+function playAndy(lines,after=null){
+ const d=$('#andy-dialog');if(d.open)return;
+ andyLines=lines;andyStep=0;andyFrom=document.activeElement;andyAfter=after;andyReading=false;
+ $('#andy-read').setAttribute('aria-pressed','false');$('#andy-voice-status').textContent='';
+ drawAndy();d.showModal();$('#andy-next').focus();
+}
+function welcomeAndy(){
+ playAndy([
+  {pose:'welcome',title:'Hallo, schön, dass du da bist!',text:'Ich bin Andy. Gemeinsam richten wir ein Zuhause für deinen Hamster ein.'},
+  {pose:'shop',title:'Im Laden helfe ich dir.',text:'Wähle zuerst deinen Hamster. Dann zeige ich dir, welches Gehege und welches Zubehör passen. Dein Hamster zieht erst ein, wenn alles bereit ist.'}
+ ],()=>{try{localStorage.setItem('4m3-hamsterheim-andy-intro-v1','1');}catch{}});
+}
+function explainAndy(reason){
+ playAndy([{pose:'warning',title:'Moment, das passt noch nicht!',text:reason}]);
+}
+$('#andy-next').onclick=()=>{
+ if(andyStep+1>=andyLines.length){$('#andy-dialog').close();return;}
+ stopAndyVoice();andyStep++;drawAndy();$('#andy-next').focus();
+};
+$('#andy-skip').onclick=()=>$('#andy-dialog').close();
+$('#andy-read').onclick=()=>{
+ if(andyReading){andyReading=false;stopAndyVoice();$('#andy-voice-status').textContent='';}
+ else andyReading=readAndy();
+ $('#andy-read').setAttribute('aria-pressed',String(andyReading));
+};
+$('#andy-dialog').addEventListener('close',()=>{
+ stopAndyVoice();andyReading=false;const after=andyAfter,from=andyFrom;andyAfter=null;andyFrom=null;
+ after?.();if(from?.isConnected&&from!==document.body)from.focus({preventScroll:true});else $('#work-title').focus({preventScroll:true});
+});
+
 function el(tag,txt,cls){
  const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;
 }
@@ -178,7 +253,7 @@ function sandGuide(){
   box.append(el('p',`Aufgestellt: ${current.toLocaleString('de-DE')} cm² · Spielziel: 2.000 cm²`,'sand-target'));
   const gauge=el('progress');gauge.max=2000;gauge.value=Math.min(current,2000);gauge.setAttribute('aria-label','Aufgestellte Sandfläche im Verhältnis zum Spielziel');box.append(gauge);
   const a=el('a','Pflegestelle: Warum Roborowskis mehr Sandfläche nutzen');
-  a.href='https://www.hamsterhilfe-suedwest.net/optimale-haltung-fuer-roborowski-zwerghamster/';a.target='_blank';a.rel='noopener';box.append(a);
+  a.href='https://www.hamsterhilfe-suedwest.net/optimale-haltung-fuer-roborowski-zwerghamster/';a.target='_blank';a.rel='noopener';box.append(a,button('Als Sprechblase ansehen',()=>playAndy([{pose:'explain',title:'Warum braucht ein Robo mehr Sand?',text:'Sand ist ein natürlicher Untergrund für Roborowskis. Zum Wälzen und für die Fellpflege braucht dein Hamster einen eigenen Sandbereich. Die tiefe Einstreu für seine Gänge kommt extra dazu.'}])));
  }
  return box;
 }
@@ -280,7 +355,7 @@ function openShop(tab){
    }
    const order=button('Bestellen',()=>{
     const r=H.orderCart(s);
-    if(!r.ok){tell('Andy: Nein. '+r.reason,true);return;}
+    if(!r.ok){tell('Andy: Nein. '+r.reason,true);explainAndy(r.reason);return;}
     status='Bestellung angekommen. Dein Zubehör ist im Vorrat.';persist();render();draw('list','list');tell(`Bestellung angekommen: ${r.n} ${r.n===1?'Artikel':'Artikel'}. Erst jetzt gehören sie dir.`);
    });
    order.id='place-order';order.className='order';order.disabled=!s.cart.length;
@@ -292,7 +367,7 @@ function openShop(tab){
     const have=H.bought(s,p),pending=s.cart.includes(p.id);
     const take=button(have?'Vorhanden':pending?'Im Korb':'In den Warenkorb',()=>{
      const r=H.addToCart(s,p.id);
-     if(!r.ok){tell('Andy: Nein. '+r.reason,true);return;}
+     if(!r.ok){tell('Andy: Nein. '+r.reason,true);explainAndy(r.reason);return;}
      persist();draw(mode,p.id);tell(p.name+' liegt im Warenkorb. Noch nicht bestellt.');
     });
     take.disabled=have||pending;take.dataset.product=p.id;
@@ -465,7 +540,7 @@ $('#help').onclick=()=>{
  'Bestelle grabfähige, staubarme Einstreu. Erst nach den Stützen verteilst du sie. Stelle die Tiefe ein, tippe „Einstreu verteilen“ und schau in der Seitenansicht nach. Wenn alle Häkchen da sind, kann dein Hamster einziehen.',
  'Du hast das Gehege eingerichtet. Dein Hamster ist eingezogen. Die tägliche Pflege kommt später.'
  ][s.stage];const sources=document.querySelector('.info details').cloneNode(true);
- openDialog('Hilfe',el('p',description),el('p','Unter „Seite“ wechselst du zwischen vorne, hinten, links und rechts. Mit + und − zoomst du. Aktiviere „Verschieben“, um den Plan zu ziehen. In 3D drehen die Pfeile, „Einpassen“ setzt die Kamera zurück.'),sources);
+ openDialog('Hilfe',el('p',description),button('Andy kennenlernen',welcomeAndy),el('p','Unter „Seite“ wechselst du zwischen vorne, hinten, links und rechts. Mit + und − zoomst du. Aktiviere „Verschieben“, um den Plan zu ziehen. In 3D drehen die Pfeile, „Einpassen“ setzt die Kamera zurück.'),sources);
 };
 function confirmReset(){
  const question=el('p','Möchtest du wirklich neu anfangen? Dein aktuelles Gehege und dein Vorrat werden zurückgesetzt. Andere 4M3-Spielstände bleiben unberührt.');
@@ -508,6 +583,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])$('#scene'
 all('[data-step]').forEach(b=>b.onclick=()=>go(Number(b.dataset.step)));
 (async()=>{
  try{const row=await S.read(project,game,id);if(row){const data=H.safe(row.data);if(data)s=data;else {saveBlocked=true;id=S.randomId();}}else if(id!=='aktuelles-gehege'){id='aktuelles-gehege';const fallback=await S.read(project,game,id);if(fallback)s=H.safe(fallback.data)||s;}}catch{saveBlocked=true;}
- liveReady=true;render();if(q.has('hilfe'))$('#help').click();
+ liveReady=true;render();if(q.has('hilfe'))$('#help').click();else if(s.stage===0&&!introSeen())welcomeAndy();
 })();
 })();
