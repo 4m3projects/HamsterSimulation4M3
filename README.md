@@ -20,3 +20,13 @@ Entwicklungsstand: `index.html`, `model.js`, `app.js` und `style.css`; Spiellogi
 Spielstände: gemeinsamer lokaler IndexedDB-Vertrag `4m3-game-saves`, Namespace `hamster-simulation/hamsterheim`, meist Eintrag `aktuelles-gehege`. Gespeichert sind nur Hamsterart, Ansicht, Maße, gewählte Ausstattung einschließlich Warenkorb, Vorrat, Stützen, Einstreu und Kapitel. Keine Identitätsdaten, keine Übertragung. Die zentrale Speicherverwaltung benötigt noch die Registrierung des Spieladapters; ein laufendes Gehege bleibt direkt im Spiel fortsetzbar. Keine fremden Spielstände werden verändert.
 
 Andy-Bild: öffentlicher 4M3-Teambestand. Gehege und Ausstattung: im Spiel gezeichnete Vektoren. Andys Begrüßung und Einkaufswarnungen erscheinen als große Sprechblasen. Das Vorlesen ist freiwillig und nutzt, sofern vorhanden, eine lokale deutsche Browserstimme. Andys Begrüßung, Ladenhinweis, Einkaufswarnung und Sand-Erklärung verwenden passende Animationen aus der öffentlichen [Sticker4M3-Galerie](https://4m3projects.github.io/sticker4m3/). Pro Szene wird nur die sichtbare Pose geladen; keine Kopie im Spiel-Repo. Die Bewegung kann pausiert werden. Bei verringerter Bewegung oder wenn das Bild nicht lädt, bleibt Andy als ruhiges Porträt sichtbar. Kein Konto, keine Übermittlung des Spielstands.
+
+## Nach dem Einzug
+
+Das fertige Gehege bekommt eine eigene bildschirmfüllende Spielansicht. Die
+Einrichtung bleibt so erhalten, wie sie geplant wurde. 2D zeigt die Draufsicht,
+3D das Gehege aus verschiedenen Blickwinkeln. Der Hamster erkundet das Zuhause
+selbständig und bleibt zwischendurch im Mehrkammernhaus außer Sicht.
+„Haus beobachten“ folgt dieser Szene. Der Browser kann natives Vollbild
+ablehnen; die große Spielansicht funktioniert auch dann. Der Spielstand bleibt
+lokal. Fütterung und tägliche Pflege sind noch nicht Bestandteil der Beta.

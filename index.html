@@ -13,8 +13,8 @@
 <meta property="og:image" content="https://4m3projects.github.io/bilder/teilen/hamster-simulation.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Hamsterheim 4M3: ein Hamster neben einem eingerichteten Gehege">
-<link rel="stylesheet" href="style.css?v=8">
-<script defer src="shared/saved-games.js?v=7"></script><script defer src="model.js?v=7"></script><script defer src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script defer src="shared/saved-games.js?v=7"></script><script defer src="model.js?v=7"></script><script defer src="habitat.js?v=9"></script><script defer src="app.js?v=9"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -58,8 +58,23 @@
   <div class="side"><aside class="benny card"><img src="assets/andy.webp" alt="" width="68" height="68"><div><strong>Andy erklärt</strong><p id="benny"></p></div></aside>
   <section class="work card" id="work" aria-labelledby="work-title"><h2 id="work-title" tabindex="-1"></h2><div id="form"></div><div id="checks"></div></section></div>
  </div>
- <section class="info"><p>Spielbare Testversion. Das erste Kapitel endet mit dem Einzug. Hunger und tägliche Pflege sind noch nicht Teil der Beta.</p><details><summary>Gehege-Regeln und Quellen</summary><p>Für Zwerghamster orientieren wir uns an den Pflegestellen: 0,60 m² am Stück und 50 cm Höhe, zum Beispiel 120 × 50 × 50 cm innen. Für Goldhamster gilt im Spiel bewusst ein großzügigeres Ziel als bei diesen Pflegestellen: 1 m² und 60 cm Höhe. Das sind keine gesetzlichen Mindestmaße. Die Einrichtung ist als Planungsskizze vereinfacht; deine Pflegestelle kann dir sagen, was genau dein echter Hamster braucht.</p><ul><li><a href="https://www.hamsterpfoetchen-oldenburg.de/vermittlungsbedingungen">Hamsterpfötchen Oldenburg: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/vermittlungsbedingungen/">Hamsternest Nordwest: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsterhilfe-nrw.de/?page_id=811">Hamsterhilfe NRW: Beschäftigung und Buddelboxen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/">Hamsternest Nordwest: Reinigung von Holzzubehör</a></li><li><a href="https://www.hamsterhilfe-suedwest.net/optimale-haltung-fuer-roborowski-zwerghamster/">Hamsterhilfe Südwest: Gesamte Sandfläche beim Roborowski</a></li></ul></details></section>
+ <section class="info"><p>Spielbare Testversion. Nach dem Einzug kannst du den Hamster im Gehege beobachten. Hunger und tägliche Pflege sind noch nicht Teil der Beta.</p><details><summary>Gehege-Regeln und Quellen</summary><p>Für Zwerghamster orientieren wir uns an den Pflegestellen: 0,60 m² am Stück und 50 cm Höhe, zum Beispiel 120 × 50 × 50 cm innen. Für Goldhamster gilt im Spiel bewusst ein großzügigeres Ziel als bei diesen Pflegestellen: 1 m² und 60 cm Höhe. Das sind keine gesetzlichen Mindestmaße. Die Einrichtung ist als Planungsskizze vereinfacht; deine Pflegestelle kann dir sagen, was genau dein echter Hamster braucht.</p><ul><li><a href="https://www.hamsterpfoetchen-oldenburg.de/vermittlungsbedingungen">Hamsterpfötchen Oldenburg: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/vermittlungsbedingungen/">Hamsternest Nordwest: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsterhilfe-nrw.de/?page_id=811">Hamsterhilfe NRW: Beschäftigung und Buddelboxen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/">Hamsternest Nordwest: Reinigung von Holzzubehör</a></li><li><a href="https://www.hamsterhilfe-suedwest.net/optimale-haltung-fuer-roborowski-zwerghamster/">Hamsterhilfe Südwest: Gesamte Sandfläche beim Roborowski</a></li></ul></details></section>
 </main>
+<section id="habitat" aria-labelledby="habitat-title" hidden>
+ <header class="habitat-head">
+  <div class="habitat-label"><span>HAMSTERHEIM 4M3</span><h1 id="habitat-title" tabindex="-1">Dein Gehege</h1></div>
+  <div class="habitat-views" role="group" aria-label="Ansicht des Geheges">
+   <button type="button" data-habitat-view="2d" aria-label="2D-Draufsicht">2D</button>
+   <button type="button" data-habitat-view="3d" aria-label="3D-Ansicht">3D</button>
+   <button type="button" id="habitat-turn" aria-label="Gehege drehen" title="Gehege drehen">↷</button>
+  </div>
+  <button type="button" id="habitat-help" aria-label="Hilfe">?</button>
+ </header>
+ <div class="habitat-window"><svg id="habitat-scene" role="img" aria-label="Eingerichtetes Hamstergehege mit Glaswänden, Einstreu und Haus"></svg></div>
+ <div class="habitat-strip">
+  <p id="habitat-status" role="status"></p><button id="habitat-house" type="button">Haus beobachten</button>
+ </div>
+</section>
 <footer class="dock" aria-label="Spielwerkzeuge">
  <div class="group"><a class="dock-home" href="https://4m3projects.github.io/" title="Zur 4M3-Startseite">4M3 ↗</a>
  <button id="settings" class="icon" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-settings"></use></svg></button>

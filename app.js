@@ -486,6 +486,16 @@ function place(index,focus){
 }
 function render(focus=false){
  const work=$('#form'),a=H.species[s.species];work.replaceChildren();document.body.dataset.stage=s.stage;
+ const habitat=s.stage===4&&s.moved;
+ document.body.classList.toggle('habitat-mode',habitat);
+ $('#habitat').hidden=!habitat;$('#main').hidden=habitat;$('.topbar').hidden=habitat;
+ if(habitat){
+  $('#habitat-title').textContent='Dein Gehege';
+  HamsterHabitat.open(s);updateButton();
+  if(focus)$('#habitat-title').focus({preventScroll:true});
+  return;
+ }
+ HamsterHabitat.close();
  $('#work-title').textContent=['Wähle deinen Hamster','Kaufe das Gehege ein','Richte das leere Gehege ein','Fülle die Einstreu ein','Willkommen zu Hause!'][s.stage];
  all('[data-step]').forEach(b=>{b.disabled=s.moved||Number(b.dataset.step)>s.stage;b.removeAttribute('aria-current');if(Number(b.dataset.step)===s.stage)b.setAttribute('aria-current','step');});
  if(s.stage===0){
@@ -549,7 +559,11 @@ function next(){
   const first=pending[0];if(first.step<s.stage)go(first.step);
   status='Noch offen: '+first.title+'.';updatePlan();$('#checks').setAttribute('tabindex','-1');$('#checks').focus({preventScroll:true});$('#checks').scrollIntoView({block:'nearest'});return;
  }
- if(s.stage<3)go(s.stage+1);else{s.moved=true;go(4);}
+ if(s.stage<3)go(s.stage+1);
+ else{
+  s.moved=true;go(4);
+  if(!document.fullscreenElement)try{document.documentElement.requestFullscreen?.()?.catch(()=>{});}catch{}
+ }
 }
 function openDialog(title,...parts){dialogFrom=document.activeElement;$('#dialog-title').textContent=title;$('#dialog-content').replaceChildren(...parts);$('#dialog').showModal();$('#close').focus();}
 $('#close').onclick=()=>$('#dialog').close();
@@ -560,10 +574,11 @@ $('#help').onclick=()=>{
  'Wähle im Laden ein passendes Gehege aus. Lege es in den Warenkorb und tippe dort auf „Bestellen“. Dann öffnet sich der Bauplan. In der Einkaufsliste siehst du, was noch fehlt.',
  'Bestelle Zubehör im Laden und tippe dann auf ein freies Feld. Nur bestellte Dinge sind im Vorrat. Größere Dinge belegen mehrere Felder. Unter „Laufrad ansehen“ findest du die passende Größe und die Varianten im Laden. Tippe auf ein schweres Teil und wähle „Auf Stützen stellen“. In „Vorne“ oder „Hinten“ siehst du die Stützen auf dem Boden.',
  'Bestelle grabfähige, staubarme Einstreu. Erst nach den Stützen verteilst du sie. Stelle die Tiefe ein, tippe „Einstreu verteilen“ und schau in der Seitenansicht nach. Wenn alle Häkchen da sind, kann dein Hamster einziehen.',
- 'Du hast das Gehege eingerichtet. Dein Hamster ist eingezogen. Die tägliche Pflege kommt später.'
+ 'Dein Hamster erkundet das eingerichtete Gehege. Wechsle zwischen 2D und 3D oder beobachte, wie er im Mehrkammernhaus verschwindet. Die tägliche Pflege kommt später.'
  ][s.stage];const sources=document.querySelector('.info details').cloneNode(true);
  openDialog('Hilfe',el('p',description),button('Andy kennenlernen',welcomeAndy),el('p','Unter „Seite“ wechselst du zwischen vorne, hinten, links und rechts. Mit + und − zoomst du. Aktiviere „Verschieben“, um den Plan zu ziehen. In 3D drehen die Pfeile, „Einpassen“ setzt die Kamera zurück.'),sources);
 };
+$('#habitat-help').onclick=()=>$('#help').click();
 function confirmReset(){
  const question=el('p','Möchtest du wirklich neu anfangen? Dein aktuelles Gehege und dein Vorrat werden zurückgesetzt. Andere 4M3-Spielstände bleiben unberührt.');
  const cancel=button('Abbrechen',()=>$('#dialog').close());
