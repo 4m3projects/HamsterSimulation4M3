@@ -16,22 +16,47 @@ const furniture={
  ceramic:{name:'Keramikplatte',icon:'ceramic',tip:'Die glatte Keramikplatte bietet einen kühleren Ruheplatz. Stell sie kippsicher hin und lass deinem Hamster die Wahl.'},
  slate:{name:'Schieferplatte',icon:'slate',tip:'Wähle flachen, kantenfreien Schiefer und sichere ihn auf einer festen Unterlage. Sie bietet eine raue Fläche zum Darüberlaufen.'},
  digbox:{name:'Buddelbox am Glas',icon:'digbox',tip:'In der Box bleibt Maisspindelgranulat getrennt von der tiefen Einstreu. Stelle die Schauseite direkt an die geschlossene Frontscheibe, ohne Spalt. So kannst du beim Buddeln zuschauen.'},
+ hazel:{name:'Haselnusszweig',icon:'hazel',tip:'Nimm nur sicher bestimmte, unbehandelte Hasel von sauberer Herkunft. Glätte scharfe Enden und entferne abstehende Spitzen, damit beim Buddeln nichts in die Augen ragt. Kein verschimmeltes, morsches oder verschmutztes Holz.'},
  water:{name:'Wassernapf',icon:'water',tip:'Auch Hamster brauchen jederzeit frisches Trinkwasser, in einem standfesten flachen Napf.'}
 };
 const cols=4,rows=3,count=cols*rows;
 const positions=Array.from({length:count},(_,i)=>['Hinten','Mitte','Vorne'][Math.floor(i/cols)]+' '+['links','halb links','halb rechts','rechts'][i%cols]);
 const required=['house','wheel','sand','hide','water'];
+const offers=[
+ {name:'Kompakt',size:[100,50,50]}, {name:'Zwergenheim',size:[120,50,50]},
+ {name:'Breites Gehege',size:[120,60,60]}, {name:'Großes Gehege',size:[160,65,60]},
+ {name:'Extra viel Platz',size:[180,70,65]}
+];
 const heavy=['house','wheel','sand','hide','hide2','hide3','cork','ceramic','slate','digbox'];
-const initial=()=>({version:2,species:'dsungare',view:'2d',stage:0,length:120,width:50,height:50,depth:25,vent:false,supports:[],bedding:false,diameter:20,sandSize:'small',slots:Array(count).fill(null),waterOnHouse:false,moved:false});
+const initial=()=>({version:2,species:'dsungare',view:'2d',stage:0,length:120,width:50,height:50,depth:25,vent:false,owned:[],supports:[],bedding:false,diameter:20,sandSize:'small',slots:Array(count).fill(null),waterOnHouse:false,moved:false});
 function applyPreset(s){[s.length,s.width,s.height]=species[s.species].preset;}
+function enclosureOffer(s,offer,commit=false){
+ if(s.moved||!offers.includes(offer))return {ok:false,reason:'Dieses Gehege ist gerade nicht verfügbar.'};
+ const [length,width,height]=offer.size;
+ const trial={...s,length,width,height,vent:true};
+ const miss=checks(trial).find(c=>c.step===1&&!c.ok);
+ if(miss)return {ok:false,reason:miss.tip};
+ if(commit){Object.assign(s,{length,width,height,vent:true,bedding:false});}
+ return {ok:true};
+}
+function acquire(s,item){
+ if(s.moved||!Object.hasOwn(furniture,item))return false;
+ if(!s.owned.includes(item))s.owned=[...s.owned,item];
+ return true;
+}
+
+function itemSize(s,item){
+ if(item==='sand'&&s.sandSize==='zone')return null;
+ const large=s.species==='gold';
+ return ({house:large?[32,22]:[24,18],sand:s.sandSize==='small'?[18,16]:[30,25],wheel:[s.diameter,14],hide:[17,12],hide2:[17,12],hide3:[17,12],cork:[32,14],ceramic:[18,15],slate:[21,13],digbox:[28,14],hazel:[24,12],water:[8,8]})[item]||null;
+}
 function footprint(s,item,i){
  const row=Math.floor(i/cols),col=i%cols;
  if(item==='sand'&&s.sandSize==='zone')return Array.from({length:cols},(_,j)=>row*cols+j);
  if(item==='digbox'&&row!==rows-1)return null;
- const large=s.species==='gold';
- const sizes={house:large?[32,22]:[24,18],sand:s.sandSize==='small'?[18,16]:[30,25],wheel:[s.diameter,14],hide:[17,12],hide2:[17,12],hide3:[17,12],cork:[32,14],ceramic:[18,15],slate:[21,13],digbox:[28,14],water:[8,8]};
- if(!sizes[item])return null;
- const n=Math.ceil(sizes[item][0]/(s.length/cols)),m=Math.ceil(sizes[item][1]/(s.width/rows));
+ const size=itemSize(s,item);
+ if(!size)return null;
+ const n=Math.ceil(size[0]/(s.length/cols)),m=Math.ceil(size[1]/(s.width/rows));
  if(col+n>cols||row+m>rows)return null;
  return Array.from({length:n*m},(_,j)=>(row+Math.floor(j/n))*cols+col+j%n);
 }
@@ -48,7 +73,7 @@ function layout(s){
 }
 function onRoof(s){
  if(s.moved||!s.slots.includes('house'))return false;
- s.slots=s.slots.map(k=>k==='water'?null:k);s.waterOnHouse=true;s.bedding=false;return true;
+ s.slots=s.slots.map(k=>k==='water'?null:k);acquire(s,'water');s.waterOnHouse=true;s.bedding=false;return true;
 }
 function remove(s,item){
  if(s.moved)return false;
@@ -73,7 +98,7 @@ function migrate(s){
  if(s?.version!==1)return s;
  if(!Number.isInteger(s.stage)||s.stage<0||s.stage>3||typeof s.stands!=='boolean'||typeof s.moved!=='boolean')return null;
  if(!Array.isArray(s.slots)||s.slots.length!==6)return null;
- const n={...s,version:2,stage:s.moved?4:s.stage,supports:[],bedding:false,waterOnHouse:false,slots:Array(count).fill(null),moved:false};
+ const n={...s,version:2,stage:s.moved?4:s.stage,supports:[],bedding:false,waterOnHouse:false,owned:[],slots:Array(count).fill(null),moved:false};
  if(s.length===100&&s.width===50&&s.height===50&&Object.hasOwn(species,s.species))applyPreset(n);
  if(!Object.hasOwn(species,n.species))return null;
  const old=[...new Set(s.slots.filter(k=>required.includes(k)))];
@@ -96,13 +121,16 @@ function migrate(s){
 function safe(s){
  s=migrate(s);
  const ints={length:[60,220],width:[35,120],height:[40,100],depth:[5,55],diameter:[18,36],stage:[0,4]};
- if(!s||s.version!==2||!Object.hasOwn(species,s.species)||!['2d','3d','front','back'].includes(s.view)||!['small','large','zone'].includes(s.sandSize)||!['vent','bedding','waterOnHouse','moved'].every(k=>typeof s[k]==='boolean'))return null;
+ if(!s||s.version!==2||!Object.hasOwn(species,s.species)||!['2d','3d','front','back','left','right'].includes(s.view)||!['small','large','zone'].includes(s.sandSize)||!['vent','bedding','waterOnHouse','moved'].every(k=>typeof s[k]==='boolean'))return null;
  if(!Object.entries(ints).every(([k,[lo,hi]])=>Number.isInteger(s[k])&&s[k]>=lo&&s[k]<=hi))return null;
  if(!Array.isArray(s.slots)||s.slots.length!==count)return null;
  for(let i=0;i<count;i++)if(!(i in s.slots)||(s.slots[i]!==null&&!Object.hasOwn(furniture,s.slots[i])))return null;
  const used=s.slots.filter(Boolean);if(new Set(used).size!==used.length||(s.waterOnHouse&&(!used.includes('house')||used.includes('water'))))return null;
  if(!Array.isArray(s.supports)||s.supports.length>heavy.length||new Set(s.supports).size!==s.supports.length||Array.from(s.supports).some(k=>!heavy.includes(k)||!used.includes(k)))return null;
+ const owned=s.owned===undefined?[...used,...(s.waterOnHouse?['water']:[])]:s.owned;
+ if(!Array.isArray(owned)||owned.length>Object.keys(furniture).length||new Set(owned).size!==owned.length||Array.from(owned).some(k=>!Object.hasOwn(furniture,k)))return null;
  const out=Object.fromEntries(Object.keys(initial()).map(k=>[k,['slots','supports'].includes(k)?[...s[k]]:s[k]]));
+ out.owned=[...new Set([...owned,...used,...(s.waterOnHouse?['water']:[])])];
  if(out.moved&&checks(out).some(c=>!c.ok))return null;
  if((out.stage===4)!==out.moved)return null;
  return out;
@@ -137,7 +165,7 @@ function place(s,item,i){
  // A resize can invalidate multiple old placements. Allow one repair at a time.
  const nextCells=layout(trial);
  if(!nextCells.cells[anchor]||nextCells.cells[anchor].item!==item)return false;
- s.slots=next; if(item==='water')s.waterOnHouse=false;s.bedding=false;return true;
+ s.slots=next; acquire(s,item); if(item==='water')s.waterOnHouse=false;s.bedding=false;return true;
 }
-return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support};
+return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support,offers,enclosureOffer,acquire,itemSize};
 });
