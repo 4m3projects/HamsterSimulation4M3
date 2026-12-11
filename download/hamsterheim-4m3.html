@@ -28,7 +28,7 @@ main{width:min(calc(100% - 24px),1100px);margin:auto;padding:clamp(.65rem,3vw,2.
 dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px solid var(--line);border-radius:15px;max-height:min(85dvh,36rem);padding:0;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#102e27a8}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;border-bottom:1px solid var(--line);padding:.5rem .85rem}.dialog-content{overflow-y:auto;overscroll-behavior:contain;padding:1rem;min-height:0}.dialog-content p,.dialog-content label{margin-bottom:.65rem}.dialog-content button{margin-right:.4rem}
 @media(min-width:730px){.workspace{grid-template-columns:1.14fr 1fr}.steps{max-width:540px}.dock{padding-inline:max(12px,calc((100vw - 1100px)/2))}}
 @media(max-width:370px){.dock .dock-button:first-child{font-size:.69rem}.dock{gap:2px}.dock>div{gap:1px}.dock .accent{min-width:68px}.setup-options{grid-template-columns:1fr 1fr}.setup-options .field:first-child{grid-row:span 2}}
-@media(orientation:landscape) and (max-height:470px){.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.preview{position:sticky;top:58px}.intro h1{font-size:1.65rem}.intro>p{font-size:.87rem}#scene{height:clamp(116px,32dvh,166px);min-height:116px;margin-top:.36rem;padding:4px}.preview{padding:.5rem}.benny,.work{padding:.6rem}.benny img{width:42px}.setup-options{grid-template-columns:1fr 1fr}.setup-options .field:first-child{grid-row:span 2}}
+@media(orientation:landscape) and (max-height:470px){.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.intro h1{font-size:1.65rem}.intro>p{font-size:.87rem}#scene{height:clamp(116px,32dvh,166px);min-height:116px;margin-top:.36rem;padding:4px}.preview{padding:.5rem}.benny,.work{padding:.6rem}.benny img{width:42px}.setup-options{grid-template-columns:1fr 1fr}.setup-options .field:first-child{grid-row:span 2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 [hidden]{display:none!important}
 #scene[data-view="3d"] #board{transform:translateX(-1.5%) rotateX(39deg) rotateZ(-9deg) scale(.80)}
@@ -36,7 +36,7 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
 .steps{grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px}
 #scene{perspective:900px;position:relative;padding:12px;min-height:180px;height:clamp(180px,41vw,350px)}
 #board{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;border:5px solid #769481;background:#afc5ac;isolation:auto;max-height:300px;box-shadow:0 6px 0 #71543d,0 13px 15px #3e4e3550}
-#scene[data-view="3d"]{touch-action:none;cursor:grab}
+
 #scene[data-view="3d"] #board{transform:translateX(var(--pan,0px)) rotateX(34deg) rotateZ(var(--yaw,-9deg)) scale(.76);box-shadow:5px 13px 0 #796851,7px 22px 18px #3e4e3550}
 #board::before,#board::after{content:"";position:absolute;z-index:3;pointer-events:none;left:-4px;right:-4px;height:16px;border:1px solid #6f9c82;border-radius:4px;background:linear-gradient(180deg,#effff4a0,#a2d4b14a);box-shadow:inset 0 1px 0 #fff8}
 #board::before{top:-12px}#board::after{bottom:-5px;height:11px}
@@ -70,13 +70,9 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
 .slot-menu button{margin:0}.slot-menu button:disabled{opacity:.42}
 #work-title,#checks{scroll-margin-top:65px;scroll-margin-bottom:66px}
 @media(max-width:729px) and (orientation:portrait){
- body[data-stage="1"] .preview,body[data-stage="2"] .preview,body[data-stage="3"] .preview{position:sticky;top:54px;z-index:4;padding:.4rem .55rem .32rem}
- body[data-stage="1"] .preview .eyebrow,body[data-stage="2"] .preview .eyebrow,body[data-stage="3"] .preview .eyebrow{display:none}
- .preview h2{font-size:1.04rem}.preview #scene{margin-top:.32rem;padding:10px;height:clamp(124px,24dvh,194px);min-height:124px}
- .preview .compact{font-size:.72rem;line-height:1.18}
- .preview .measure{margin-top:.23rem;font-size:.76rem}
- #work-title,#checks{scroll-margin-top:calc(54px + 152px + min(10dvh,60px))}
- #elevation svg{max-height:116px}
+ .preview #scene{height:clamp(170px,41vw,260px);min-height:170px;padding:10px}
+ .preview .compact{font-size:.77rem;line-height:1.2}
+ #elevation svg{max-height:160px}
 }
 @media(max-width:370px){.steps button{font-size:.69rem}.steps span{margin-left:0}.views{gap:2px}.views button{padding:0 .2rem}}
 @media(orientation:landscape) and (max-height:470px){
@@ -88,21 +84,6 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
 }
 [hidden]{display:none!important}
 .digging .corn-grain{animation:corn-patter .75s ease-out infinite alternate}.digging .corn-grain:nth-last-child(2){animation-delay:.19s}.digging .corn-grain:last-child{animation-delay:.38s}@keyframes corn-patter{to{transform:translate(4px,-5px);opacity:.2}}
-/* Keep the plan and dock visible without covering the controls on small screens. */
-@media(max-width:729px) and (orientation:portrait) and (min-height:360px), (orientation:landscape) and (min-height:290px) and (max-height:470px){
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) main{height:calc(100dvh - 108px - env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr);padding:.25rem 0 .35rem}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) :is(.intro,.info){display:none}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .steps{margin:.12rem 0 .28rem}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .workspace{min-height:0;gap:6px;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .preview{position:static;align-self:start}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .side{overflow:auto;min-height:0;align-content:start;overscroll-behavior:contain;scroll-padding:4px;padding-bottom:.35rem}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) :is(#work-title,#checks){scroll-margin:2px}
-}
-@media(orientation:landscape) and (min-height:290px) and (max-height:470px){
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .workspace{grid-template-rows:minmax(0,1fr)}
- body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .camera button{min-height:44px}
-}
-@media(max-width:729px) and (max-height:359px) and (orientation:portrait){body:is([data-stage="1"],[data-stage="2"],[data-stage="3"]) .preview{position:static}#work-title,#checks{scroll-margin-top:58px}}
 #scene{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #board,#elevation{min-height:0;min-width:0}
 @media(orientation:landscape) and (max-width:570px) and (max-height:470px){
@@ -110,6 +91,47 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
  .preview .card-head{justify-content:center}
 }
 #scene[data-view="3d"] #board{transform:translateX(var(--pan,0px)) rotateX(34deg) rotateZ(var(--yaw,-9deg)) scale(var(--zoom,.70))}
+/* The page scrolls as one surface during setup; only the navigation bars stay. */
+html{scroll-padding-top:62px;scroll-padding-bottom:62px}
+.preview{scroll-margin:3px}
+#work-title,#checks{scroll-margin:4px}
+#scene[data-pan=true]{touch-action:none;cursor:grab}
+#scene[data-pan=true]:active{cursor:grabbing}
+#scene[data-pan=true] .slot{cursor:inherit}
+#scene #board,#scene #elevation{transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(var(--magnify,1));transform-origin:center}
+#scene[data-view="3d"] #board{transform:translate(var(--pan-x,0px),var(--pan-y,0px)) rotateX(34deg) rotateZ(var(--yaw,-9deg)) scale(var(--zoom,.7))}
+#scene[data-pan=true] #board,#scene[data-pan=true] #elevation{transition:none}
+#board .slot[data-suggested=true]{outline:2px solid #347955;outline-offset:-2px;background:#d3ebcc}
+.views select{width:auto;min-width:78px;font-size:.81rem;padding:4px}
+.camera{flex-wrap:wrap;gap:4px}.camera button{font-size:.81rem;padding:0 .52rem}.camera button[aria-pressed=true]{background:#e2efd9}
+.group{align-items:center}
+.dock{background:#172a20;color:#fff4d8;border-top:1px solid #516551;padding-block-start:2px}
+.dock>div:first-child{grid-column:1;grid-row:1}.dock>#next{grid-column:2;grid-row:1}.dock>div:last-child{grid-column:3;grid-row:1}
+.dock .icon{color:inherit;background:#253c2c;border:1px solid #607455;border-radius:8px;min-width:44px}
+.dock a.dock-home{background:transparent;color:inherit;border:0;border-radius:8px;font-size:.83rem;font-weight:850;white-space:nowrap;padding-inline:4px}
+.dock .icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock .icon svg circle{fill:#253c2c}
+.dock #next{border-radius:8px}
+.supply,.equipment-shortcuts,.shop-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.45rem 0}
+.shop-launch{background:#e1efdb;border-color:#98b28f;margin:0 6px 6px 0}
+.supply .shop-launch{margin:0}
+.equipment-shortcuts button{font-size:.87rem}
+.equipment-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;align-items:end;width:100%;margin:.5rem 0}
+.equipment-fields small{grid-column:1/-1;color:var(--quiet)}
+.dialog-content .shop-nav,.dialog-content .shop-feedback{margin-top:0}
+.shop-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px}
+.shop-card{border:1px solid var(--line);border-radius:10px;background:#f8faee;padding:9px}
+.shop-card p{font-size:.87rem;margin:.25rem 0 .45rem}
+.shop-card button{margin:0 .3rem .3rem 0}
+.shop-card[data-bought=true]{border-color:#408262;background:#e6f4df}
+.shop-feedback{min-height:2em;padding:8px;background:#eff7e6;border-radius:8px}
+.shop-feedback[data-error=true]{background:#fff1df;color:#65401b}
+.placement-option{display:grid;gap:3px;min-width:min(100%,128px);flex:1}
+.placement-option button{width:100%;text-align:left}
+.placement-option small{color:var(--quiet);margin:0 0 4px 3px}
+.workshop li{margin:.65rem 0}
+@media(max-width:369px){.camera{gap:3px}.camera button{padding-inline:.4rem;font-size:.73rem}.dock a.dock-home{font-size:.76rem}}
+@media(orientation:landscape) and (max-width:570px) and (max-height:470px){.preview .card-head>div:first-child{position:static;width:auto;height:auto;clip-path:none}.preview .card-head{gap:2px;flex-wrap:wrap;justify-content:space-between}.camera{gap:3px}}
 </style>
 
 </head>
@@ -135,7 +157,12 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
 <symbol id="ceramic" viewBox="0 0 100 85"><path d="M12 52l17-28h63L75 58z" fill="#d0ebe1"/><path d="M12 52l63 6 17-34v13L76 69l-64-7z" fill="#66a493"/><path d="M28 42l49-2" stroke="#f1faf3" stroke-width="3"/></symbol>
 <symbol id="slate" viewBox="0 0 100 85"><path d="M8 53l15-21 33-11 38 16-10 23-38 9z" fill="#68747a"/><path d="M8 53l38 16 38-9 10-23-1 13-9 20-38 8-38-16z" fill="#424e54"/><path d="M22 51l37-14m-13 22 35-13" stroke="#909b9e" stroke-width="3"/></symbol>
 <symbol id="digbox" viewBox="0 0 100 85"><path d="M12 36l18-15h58L75 36z" fill="#b88750"/><path d="M12 36h63v33H12z" fill="#dbeceb" fill-opacity=".72" stroke="#79958b" stroke-width="3"/><path d="M15 52q14-5 25 0t32-1v15H15z" fill="#d9af66"/><path d="M75 36l13-15v32L75 69z" fill="#ae7d43"/><g fill="#f3d9a1"><circle cx="23" cy="57" r="2"/><circle cx="32" cy="52" r="2"/><circle cx="44" cy="59" r="3"/><circle cx="57" cy="55" r="2"/><circle cx="65" cy="61" r="2"/></g></symbol>
+<symbol id="hazel" viewBox="0 0 100 85"><path d="M12 63c21-10 48-15 76-28m-71 32c19-8 39-12 66-23" stroke="#997548" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M15 61q39-15 71-28" stroke="#c6a575" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M49 49q8-11 20-10" stroke="#805d38" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="water" viewBox="0 0 100 85"><path d="M20 42l8 20q22 15 44 0l8-20" fill="#477b86"/><ellipse cx="50" cy="42" rx="30" ry="16" fill="#a9e3e1" stroke="#649fa4" stroke-width="5"/><path d="M34 42q11-7 25-3" stroke="#f7ffff" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="ui-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+<symbol id="ui-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="ui-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="ui-share" viewBox="0 0 24 24"><path d="M7 11 17 6M7 13l10 5"/><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/></symbol>
 </svg>
 <header class="topbar"><nav aria-label="Brotkrümel"><a href="https://4m3projects.github.io/infos/projekte/spiele/">Spiele</a><span aria-hidden="true">/</span><strong>Hamster-Simulation</strong></nav><button id="help" class="icon" aria-label="Hilfe">?</button></header>
 <main id="main">
@@ -143,16 +170,22 @@ dialog{background:var(--paper);color:var(--ink);width:min(92vw,40rem);border:1px
  <div class="steps" aria-label="Kapitelabschnitte"><button data-step="0">1 <span>Hamster</span></button><button data-step="1">2 <span>Gehege</span></button><button data-step="2">3 <span>Einrichten</span></button><button data-step="3">4 <span>Einstreuen</span></button></div>
  <div class="workspace">
   <section class="preview card" aria-labelledby="plan-title">
-   <div class="card-head"><div><p class="eyebrow">DEIN BAUPLAN</p><h2 id="plan-title">Gehege</h2></div><div class="views" aria-label="Ansicht"><button data-view="2d">2D</button><button data-view="3d">3D</button><button data-view="front">Vorne</button><button data-view="back">Hinten</button></div></div>
-   <div id="scene"><div id="board" aria-label="Stellplätze im Gehege"></div><div id="elevation" hidden></div></div><div class="camera" id="camera" hidden><button id="rotate-left" aria-label="Nach links drehen">↶</button><button id="camera-reset">Mitte</button><button id="rotate-right" aria-label="Nach rechts drehen">↷</button></div>
+   <div class="card-head"><div><p class="eyebrow">DEIN BAUPLAN</p><h2 id="plan-title">Gehege</h2></div><div class="views" aria-label="Ansicht"><button data-view="2d">2D</button><button data-view="3d">3D</button><select id="side-view" aria-label="Seitenansicht"><option value="">Seite …</option><option value="front">Vorne</option><option value="back">Hinten</option><option value="left">Links</option><option value="right">Rechts</option></select></div></div>
+   <div id="scene"><div id="board" aria-label="Stellplätze im Gehege"></div><div id="elevation" hidden></div></div><div class="camera" id="camera" aria-label="Bauplan-Werkzeuge"><button id="zoom-out" aria-label="Verkleinern" title="Verkleinern">−</button><button id="zoom-in" aria-label="Vergrößern" title="Vergrößern">+</button><button id="pan-toggle" aria-pressed="false" title="Bauplan verschieben">Verschieben</button><button id="camera-reset" title="Ansicht einpassen">Einpassen</button><button id="rotate-left" aria-label="Nach links drehen" title="Nach links drehen">↶</button><button id="rotate-right" aria-label="Nach rechts drehen" title="Nach rechts drehen">↷</button></div>
    <p class="measure" id="measure"></p><p id="place-tip" class="compact" aria-live="polite"></p>
   </section>
   <div class="side"><aside class="benny card"><img src="data:image/webp;base64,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" alt="" width="68" height="68"><div><strong>Andy erklärt</strong><p id="benny"></p></div></aside>
   <section class="work card" id="work" aria-labelledby="work-title"><h2 id="work-title" tabindex="-1"></h2><div id="form"></div><div id="checks"></div></section></div>
  </div>
- <section class="info"><p>Spielbare Testversion. Das erste Kapitel endet mit dem Einzug. Hunger und tägliche Pflege sind noch nicht Teil der Beta.</p><details><summary>Gehege-Regeln und Quellen</summary><p>Für Zwerghamster orientieren wir uns an den Pflegestellen: 0,60 m² am Stück und 50 cm Höhe, zum Beispiel 120 × 50 × 50 cm innen. Für Goldhamster gilt im Spiel bewusst ein großzügigeres Ziel als bei diesen Pflegestellen: 1 m² und 60 cm Höhe. Das sind keine gesetzlichen Mindestmaße. Die Einrichtung ist als Planungsskizze vereinfacht; deine Pflegestelle kann dir sagen, was genau dein echter Hamster braucht.</p><ul><li><a href="https://www.hamsterpfoetchen-oldenburg.de/vermittlungsbedingungen">Hamsterpfötchen Oldenburg: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/vermittlungsbedingungen/">Hamsternest Nordwest: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsterhilfe-nrw.de/?page_id=811">Hamsterhilfe NRW: Beschäftigung und Buddelboxen</a></li></ul></details></section>
+ <section class="info"><p>Spielbare Testversion. Das erste Kapitel endet mit dem Einzug. Hunger und tägliche Pflege sind noch nicht Teil der Beta.</p><details><summary>Gehege-Regeln und Quellen</summary><p>Für Zwerghamster orientieren wir uns an den Pflegestellen: 0,60 m² am Stück und 50 cm Höhe, zum Beispiel 120 × 50 × 50 cm innen. Für Goldhamster gilt im Spiel bewusst ein großzügigeres Ziel als bei diesen Pflegestellen: 1 m² und 60 cm Höhe. Das sind keine gesetzlichen Mindestmaße. Die Einrichtung ist als Planungsskizze vereinfacht; deine Pflegestelle kann dir sagen, was genau dein echter Hamster braucht.</p><ul><li><a href="https://www.hamsterpfoetchen-oldenburg.de/vermittlungsbedingungen">Hamsterpfötchen Oldenburg: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/vermittlungsbedingungen/">Hamsternest Nordwest: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsterhilfe-nrw.de/?page_id=811">Hamsterhilfe NRW: Beschäftigung und Buddelboxen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/">Hamsternest Nordwest: Reinigung von Holzzubehör</a></li></ul></details></section>
 </main>
-<footer class="dock" aria-label="Spielwerkzeuge"><div><a class="dock-button" href="https://4m3projects.github.io/">4M3 ↗</a><button id="settings" aria-label="Einstellungen" title="Einstellungen">⚙</button><a id="download" class="dock-button" download="Hamsterheim-4M3.html" href="download/hamsterheim-4m3.html?v=2" aria-label="HTML-Download" title="HTML-Download">↓</a></div><button id="next" class="accent"></button><div><button id="fullscreen" aria-label="Vollbild" title="Vollbild">⛶</button><button id="share" aria-label="Teilen" title="Teilen">↗</button></div></footer>
+<footer class="dock" aria-label="Spielwerkzeuge">
+ <div class="group"><a class="dock-home" href="https://4m3projects.github.io/" title="Zur 4M3-Startseite">4M3 ↗</a>
+ <button id="settings" class="icon" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-settings"></use></svg></button>
+ <a id="download" class="icon" download="Hamsterheim-4M3.html" href="download/hamsterheim-4m3.html?v=3" aria-label="HTML-Download" title="HTML-Download"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-download"></use></svg></a></div>
+ <button id="next" class="accent"></button>
+ <div class="group"><button id="fullscreen" class="icon" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-full"></use></svg></button><button id="share" class="icon" aria-label="Teilen" title="Teilen"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ui-share"></use></svg></button></div>
+</footer>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" class="icon" aria-label="Schließen">×</button></div><div id="dialog-content" class="dialog-content"></div></dialog>
 <script>/* Shared on this origin. Never store preferences, credentials or media here. */
 (function(root){
@@ -297,22 +330,47 @@ const furniture={
  ceramic:{name:'Keramikplatte',icon:'ceramic',tip:'Die glatte Keramikplatte bietet einen kühleren Ruheplatz. Stell sie kippsicher hin und lass deinem Hamster die Wahl.'},
  slate:{name:'Schieferplatte',icon:'slate',tip:'Wähle flachen, kantenfreien Schiefer und sichere ihn auf einer festen Unterlage. Sie bietet eine raue Fläche zum Darüberlaufen.'},
  digbox:{name:'Buddelbox am Glas',icon:'digbox',tip:'In der Box bleibt Maisspindelgranulat getrennt von der tiefen Einstreu. Stelle die Schauseite direkt an die geschlossene Frontscheibe, ohne Spalt. So kannst du beim Buddeln zuschauen.'},
+ hazel:{name:'Haselnusszweig',icon:'hazel',tip:'Nimm nur sicher bestimmte, unbehandelte Hasel von sauberer Herkunft. Glätte scharfe Enden und entferne abstehende Spitzen, damit beim Buddeln nichts in die Augen ragt. Kein verschimmeltes, morsches oder verschmutztes Holz.'},
  water:{name:'Wassernapf',icon:'water',tip:'Auch Hamster brauchen jederzeit frisches Trinkwasser, in einem standfesten flachen Napf.'}
 };
 const cols=4,rows=3,count=cols*rows;
 const positions=Array.from({length:count},(_,i)=>['Hinten','Mitte','Vorne'][Math.floor(i/cols)]+' '+['links','halb links','halb rechts','rechts'][i%cols]);
 const required=['house','wheel','sand','hide','water'];
+const offers=[
+ {name:'Kompakt',size:[100,50,50]}, {name:'Zwergenheim',size:[120,50,50]},
+ {name:'Breites Gehege',size:[120,60,60]}, {name:'Großes Gehege',size:[160,65,60]},
+ {name:'Extra viel Platz',size:[180,70,65]}
+];
 const heavy=['house','wheel','sand','hide','hide2','hide3','cork','ceramic','slate','digbox'];
-const initial=()=>({version:2,species:'dsungare',view:'2d',stage:0,length:120,width:50,height:50,depth:25,vent:false,supports:[],bedding:false,diameter:20,sandSize:'small',slots:Array(count).fill(null),waterOnHouse:false,moved:false});
+const initial=()=>({version:2,species:'dsungare',view:'2d',stage:0,length:120,width:50,height:50,depth:25,vent:false,owned:[],supports:[],bedding:false,diameter:20,sandSize:'small',slots:Array(count).fill(null),waterOnHouse:false,moved:false});
 function applyPreset(s){[s.length,s.width,s.height]=species[s.species].preset;}
+function enclosureOffer(s,offer,commit=false){
+ if(s.moved||!offers.includes(offer))return {ok:false,reason:'Dieses Gehege ist gerade nicht verfügbar.'};
+ const [length,width,height]=offer.size;
+ const trial={...s,length,width,height,vent:true};
+ const miss=checks(trial).find(c=>c.step===1&&!c.ok);
+ if(miss)return {ok:false,reason:miss.tip};
+ if(commit){Object.assign(s,{length,width,height,vent:true,bedding:false});}
+ return {ok:true};
+}
+function acquire(s,item){
+ if(s.moved||!Object.hasOwn(furniture,item))return false;
+ if(!s.owned.includes(item))s.owned=[...s.owned,item];
+ return true;
+}
+
+function itemSize(s,item){
+ if(item==='sand'&&s.sandSize==='zone')return null;
+ const large=s.species==='gold';
+ return ({house:large?[32,22]:[24,18],sand:s.sandSize==='small'?[18,16]:[30,25],wheel:[s.diameter,14],hide:[17,12],hide2:[17,12],hide3:[17,12],cork:[32,14],ceramic:[18,15],slate:[21,13],digbox:[28,14],hazel:[24,12],water:[8,8]})[item]||null;
+}
 function footprint(s,item,i){
  const row=Math.floor(i/cols),col=i%cols;
  if(item==='sand'&&s.sandSize==='zone')return Array.from({length:cols},(_,j)=>row*cols+j);
  if(item==='digbox'&&row!==rows-1)return null;
- const large=s.species==='gold';
- const sizes={house:large?[32,22]:[24,18],sand:s.sandSize==='small'?[18,16]:[30,25],wheel:[s.diameter,14],hide:[17,12],hide2:[17,12],hide3:[17,12],cork:[32,14],ceramic:[18,15],slate:[21,13],digbox:[28,14],water:[8,8]};
- if(!sizes[item])return null;
- const n=Math.ceil(sizes[item][0]/(s.length/cols)),m=Math.ceil(sizes[item][1]/(s.width/rows));
+ const size=itemSize(s,item);
+ if(!size)return null;
+ const n=Math.ceil(size[0]/(s.length/cols)),m=Math.ceil(size[1]/(s.width/rows));
  if(col+n>cols||row+m>rows)return null;
  return Array.from({length:n*m},(_,j)=>(row+Math.floor(j/n))*cols+col+j%n);
 }
@@ -329,7 +387,7 @@ function layout(s){
 }
 function onRoof(s){
  if(s.moved||!s.slots.includes('house'))return false;
- s.slots=s.slots.map(k=>k==='water'?null:k);s.waterOnHouse=true;s.bedding=false;return true;
+ s.slots=s.slots.map(k=>k==='water'?null:k);acquire(s,'water');s.waterOnHouse=true;s.bedding=false;return true;
 }
 function remove(s,item){
  if(s.moved)return false;
@@ -354,7 +412,7 @@ function migrate(s){
  if(s?.version!==1)return s;
  if(!Number.isInteger(s.stage)||s.stage<0||s.stage>3||typeof s.stands!=='boolean'||typeof s.moved!=='boolean')return null;
  if(!Array.isArray(s.slots)||s.slots.length!==6)return null;
- const n={...s,version:2,stage:s.moved?4:s.stage,supports:[],bedding:false,waterOnHouse:false,slots:Array(count).fill(null),moved:false};
+ const n={...s,version:2,stage:s.moved?4:s.stage,supports:[],bedding:false,waterOnHouse:false,owned:[],slots:Array(count).fill(null),moved:false};
  if(s.length===100&&s.width===50&&s.height===50&&Object.hasOwn(species,s.species))applyPreset(n);
  if(!Object.hasOwn(species,n.species))return null;
  const old=[...new Set(s.slots.filter(k=>required.includes(k)))];
@@ -377,13 +435,16 @@ function migrate(s){
 function safe(s){
  s=migrate(s);
  const ints={length:[60,220],width:[35,120],height:[40,100],depth:[5,55],diameter:[18,36],stage:[0,4]};
- if(!s||s.version!==2||!Object.hasOwn(species,s.species)||!['2d','3d','front','back'].includes(s.view)||!['small','large','zone'].includes(s.sandSize)||!['vent','bedding','waterOnHouse','moved'].every(k=>typeof s[k]==='boolean'))return null;
+ if(!s||s.version!==2||!Object.hasOwn(species,s.species)||!['2d','3d','front','back','left','right'].includes(s.view)||!['small','large','zone'].includes(s.sandSize)||!['vent','bedding','waterOnHouse','moved'].every(k=>typeof s[k]==='boolean'))return null;
  if(!Object.entries(ints).every(([k,[lo,hi]])=>Number.isInteger(s[k])&&s[k]>=lo&&s[k]<=hi))return null;
  if(!Array.isArray(s.slots)||s.slots.length!==count)return null;
  for(let i=0;i<count;i++)if(!(i in s.slots)||(s.slots[i]!==null&&!Object.hasOwn(furniture,s.slots[i])))return null;
  const used=s.slots.filter(Boolean);if(new Set(used).size!==used.length||(s.waterOnHouse&&(!used.includes('house')||used.includes('water'))))return null;
  if(!Array.isArray(s.supports)||s.supports.length>heavy.length||new Set(s.supports).size!==s.supports.length||Array.from(s.supports).some(k=>!heavy.includes(k)||!used.includes(k)))return null;
+ const owned=s.owned===undefined?[...used,...(s.waterOnHouse?['water']:[])]:s.owned;
+ if(!Array.isArray(owned)||owned.length>Object.keys(furniture).length||new Set(owned).size!==owned.length||Array.from(owned).some(k=>!Object.hasOwn(furniture,k)))return null;
  const out=Object.fromEntries(Object.keys(initial()).map(k=>[k,['slots','supports'].includes(k)?[...s[k]]:s[k]]));
+ out.owned=[...new Set([...owned,...used,...(s.waterOnHouse?['water']:[])])];
  if(out.moved&&checks(out).some(c=>!c.ok))return null;
  if((out.stage===4)!==out.moved)return null;
  return out;
@@ -418,9 +479,9 @@ function place(s,item,i){
  // A resize can invalidate multiple old placements. Allow one repair at a time.
  const nextCells=layout(trial);
  if(!nextCells.cells[anchor]||nextCells.cells[anchor].item!==item)return false;
- s.slots=next; if(item==='water')s.waterOnHouse=false;s.bedding=false;return true;
+ s.slots=next; acquire(s,item); if(item==='water')s.waterOnHouse=false;s.bedding=false;return true;
 }
-return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support};
+return {species,furniture,positions,heavy,initial,applyPreset,safe,checks,place,prepared,spread,layout,footprint,onRoof,remove,support,offers,enclosureOffer,acquire,itemSize};
 });
 </script>
 <script>(()=>{'use strict';
@@ -428,7 +489,8 @@ const H=HamsterHome,S=FourM3Saves,$=s=>document.querySelector(s),all=s=>[...docu
 const project='hamster-simulation',game='hamsterheim',url='https://4m3projects.github.io/hamster-simulation/';
 const q=new URLSearchParams(location.search),requested=q.get('save');
 let id=/^[a-z0-9-]{1,96}$/.test(requested||'')?requested:'aktuelles-gehege';
-let angle=-9,pan=0,drag=null,restoreSlot=null;
+let angle=-9,panX=0,panY=0,magnify=1,panning=false,drag=null,restoreSlot=null,aim=null;
+const sideNames={front:'Vorne',back:'Hinten',left:'Links',right:'Rechts'};
 let s=H.initial(),chosen='house',status='',saveBlocked=false,liveReady=false,queue=Promise.resolve(),dialogFrom=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function el(tag,txt,cls){
@@ -448,42 +510,56 @@ function persist(){
 }
 function updateStorageText(){const e=$('#storage');if(e)e.textContent=saveBlocked?'Dieser Browser speichert gerade nicht. Der Entwurf bleibt in diesem Tab.':'Der Spielstand bleibt in diesem Browser, ohne Konto und ohne Übertragung an einen Spielserver.';}
 function select(label,values,key){
- const w=el('label',label,'field'),input=el('select');input.id=key;
+ const w=el('label',label,'field'),input=el('select');input.id=key;input.dataset.setting=key;
  for(const [value,name] of values){const o=el('option',name);o.value=value;input.append(o);}
  input.value=s[key];input.onchange=()=>{
-  s[key]=typeof s[key]==='number'?Number(input.value):input.value;s.bedding=false;
+  s[key]=typeof s[key]==='number'?Number(input.value):input.value;s.bedding=false;syncSetting(key,input);
   status='';persist();updatePlan();updateChecks();updateButton();
  };w.append(input);return w;
 }
+function syncSetting(key,changed){
+ all('[data-setting="'+key+'"]').forEach(x=>{if(x!==changed)x.value=s[key];});
+}
 function number(label,key,lo,hi){
- const w=el('label',label,'field'),input=el('input');Object.assign(input,{type:'number',id:key,step:'1',min:lo,max:hi,value:s[key],inputMode:'numeric'});
- input.onchange=()=>{const value=Number.isFinite(input.valueAsNumber)?clamp(Math.round(input.valueAsNumber),lo,hi):s[key];if(value!==s[key])s.bedding=false;s[key]=value;input.value=s[key];persist();updatePlan();updateChecks();updateButton();};w.append(input);return w;
+ const w=el('label',label,'field'),input=el('input');Object.assign(input,{type:'number',id:key,step:'1',min:lo,max:hi,value:s[key],inputMode:'numeric'});input.dataset.setting=key;
+ input.onchange=()=>{const value=Number.isFinite(input.valueAsNumber)?clamp(Math.round(input.valueAsNumber),lo,hi):s[key];if(value!==s[key])s.bedding=false;s[key]=value;input.value=s[key];syncSetting(key,input);persist();updatePlan();updateChecks();updateButton();};w.append(input);return w;
 }
 function camera(){
- const board=$('#board'),scene=$('#scene');board.style.setProperty('--yaw',angle+'deg');board.style.setProperty('--pan',pan+'px');
+ const board=$('#board'),scene=$('#scene');board.style.setProperty('--yaw',angle+'deg');
+ const x=clamp(panX,-scene.clientWidth*.44,scene.clientWidth*.44),y=clamp(panY,-scene.clientHeight*.42,scene.clientHeight*.42);
+ scene.style.setProperty('--pan-x',x+'px');scene.style.setProperty('--pan-y',y+'px');scene.style.setProperty('--magnify',magnify);
+ scene.dataset.pan=String(panning);$('#pan-toggle').setAttribute('aria-pressed',String(panning));
+ $('#rotate-left').hidden=$('#rotate-right').hidden=s.view!=='3d';
+ $('#zoom-out').disabled=magnify<=.8;$('#zoom-in').disabled=magnify>=2.2;
  if(s.view==='3d'){
   const rad=Math.abs(angle)*Math.PI/180,w=board.offsetWidth,h=board.offsetHeight;
   const rotatedW=Math.cos(rad)*w+Math.sin(rad)*h,rotatedH=Math.sin(rad)*w+Math.cos(rad)*h;
   const zoom=Math.min(.83,(scene.clientWidth-32)/(rotatedW*1.10||1),(scene.clientHeight-21)/(rotatedH*.83*1.10||1));
-  board.style.setProperty('--zoom',Math.max(.26,zoom));
+  board.style.setProperty('--zoom',Math.max(.26,zoom)*magnify);
  }
 }
+function setView(view){
+ s.view=view;panX=0;panY=0;magnify=1;panning=false;status='';persist();updatePlan();
+}
+function zoom(delta){magnify=clamp(Math.round((magnify+delta)*100)/100,.8,2.2);camera();}
 function svgEl(tag,attrs={},txt){
  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
  Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt)e.textContent=txt;return e;
 }
 function elevation(){
  const area=$('#elevation');area.replaceChildren();if(area.hidden)return;
- const back=s.view==='back',floor=164,scale=105/s.height,bed=s.bedding?Math.round(s.depth*scale):0;
- const svg=svgEl('svg',{viewBox:'0 0 480 193',role:'img','aria-label':(back?'Rückansicht':'Vorderansicht')+(bed?', Einstreu eingefüllt':', Stützen auf leerem Boden')});
+ const back=s.view==='back',sideways=['left','right'].includes(s.view),right=s.view==='right',floor=164,scale=105/s.height,bed=s.bedding?Math.round(s.depth*scale):0;
+ const svg=svgEl('svg',{viewBox:'0 0 480 193',role:'img','aria-label':({front:'Vorderansicht',back:'Rückansicht',left:'Ansicht von links',right:'Ansicht von rechts'}[s.view])+(bed?', Einstreu eingefüllt':', Stützen auf leerem Boden')});
  const rect=(x,y,w,h,fill,extra={})=>svgEl('rect',{x,y,width:w,height:h,fill,...extra});
  svg.append(rect(25,34,430,132,'#ecf8ed',{rx:7,stroke:'#6f9a81','stroke-width':3}),rect(24,164,432,8,'#875d42',{rx:3}),rect(30,36,420,9,s.vent?'#769f84':'#b18860',{opacity:.6}));
  if(bed)svg.append(rect(28,floor-bed,424,bed,'#d9b786',{opacity:.42}));
- const pins=s.slots.flatMap((item,i)=>item?[{item,i}]:[]).sort((a,b)=>back?a.i-b.i:b.i-a.i);
+ const distance=i=>sideways?(right?3-i%4:i%4):(back?2-Math.floor(i/4):Math.floor(i/4));
+ const pins=s.slots.flatMap((item,i)=>item?[{item,i}]:[]).sort((a,b)=>sideways?distance(b.i)-distance(a.i):distance(a.i)-distance(b.i));
  for(const {item,i} of pins){
   const area=H.footprint(s,item,i)||[i],wide=new Set(area.map(k=>k%4)).size;
   const slotPos=(i%4+(wide-1)/2+0.5)/4, d=Math.floor(i/4);
-  const x=27+426*(back?1-slotPos:slotPos)+(back?-1:1)*(d-1)*7;
+  const across=(d+.5)/3,near=sideways?i%4:d;
+  const x=sideways?75+330*(right?1-across:across)+(near-1.5)*7:27+426*(back?1-slotPos:slotPos)+(back?-1:1)*(d-1)*7;
   const supported=s.supports.includes(item);
   const under=['house','cork'].includes(item),height=supported?Math.round((item==='wheel'?9:under?20:25)*scale):0;
   const y=floor-height,groundBed=bed&&!['wheel','sand'].includes(item),surface=groundBed?floor-bed+2:floor;
@@ -498,7 +574,7 @@ function elevation(){
   const use=svgEl('use',{href:'#'+H.furniture[item].icon,x:x-width/2,y:(buried?surface+8:y)-zh*.88,width,height:zh});
   svg.append(use);
   if(buried){svg.append(svgEl('path',{d:`M${x-width*.34} ${surface+2}q7 -10 14 0v7h-14z`,fill:'#573c2b'}));}
-  if(item==='digbox'&&s.moved&&!back){
+  if(item==='digbox'&&s.moved&&s.view==='front'){
    const g=svgEl('g',{class:'digging',transform:`translate(${x} ${y-11})`});
    g.append(svgEl('ellipse',{cx:-5,cy:1,rx:11,ry:7,fill:H.species[s.species].color}),svgEl('circle',{cx:3,cy:-4,r:4,fill:H.species[s.species].color}),svgEl('circle',{cx:6,cy:-1,r:1.6,fill:'#2b2620'}));
    for(const [x1,y1] of [[10,-3],[13,-7],[16,-4]])g.append(svgEl('circle',{cx:x1,cy:y1,r:1.8,class:'corn-grain',fill:'#e8c373'}));
@@ -506,22 +582,26 @@ function elevation(){
   }
   if(item==='house'&&s.waterOnHouse)svg.append(svgEl('use',{href:'#water',x:x-15,y:(buried?surface:y)-41,width:30,height:23}));
  }
- svg.append(svgEl('text',{x:34,y:54,'font-size':11,fill:'#14452f','font-family':'system-ui','font-weight':700},back?'HINTEN':'VORNE'));
+ svg.append(svgEl('text',{x:34,y:54,'font-size':11,fill:'#14452f','font-family':'system-ui','font-weight':700},sideNames[s.view].toLocaleUpperCase('de-DE')));
  if(bed)svg.append(svgEl('text',{x:34,y:156,'font-size':11,fill:'#423526','font-family':'system-ui','font-weight':700},s.depth+' cm Einstreu'));
  area.append(svg);
 }
 function updatePlan(focusSlot){
  const scene=$('#scene');scene.dataset.view=s.view;scene.dataset.bedding=String(s.bedding);scene.dataset.vent=String(s.vent);
- $('#camera').hidden=s.view!=='3d';
+ $('#side-view').value=Object.hasOwn(sideNames,s.view)?s.view:'';
  all('button[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===s.view)));
- const board=$('#board');board.hidden=['front','back'].includes(s.view);$('#elevation').hidden=!board.hidden;
+ const board=$('#board');board.hidden=Object.hasOwn(sideNames,s.view);$('#elevation').hidden=!board.hidden;
  board.dataset.bedding=String(s.bedding);board.style.setProperty('--fill',Math.min(100,s.depth*2)+'%');board.replaceChildren();camera();
  const {cells}=H.layout(s);
  H.positions.forEach((name,i)=>{
   const o=cells[i],item=o?.item,root=o?.i===i,zone=item==='sand'&&s.sandSize==='zone';
-  const b=button('',()=>slotDialog(i));b.className='slot';b.dataset.slot=i;b.dataset.zone=String(zone);b.dataset.occupied=String(Boolean(item));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
+  const b=button('',()=>{
+   if(panning)return;
+   if(aim&&!o){chosen=aim;if(tryPlace(i)){aim=null;refresh();}else updatePlan(i);}
+   else slotDialog(i);
+  });b.className='slot';b.dataset.slot=i;b.dataset.zone=String(zone);b.dataset.occupied=String(Boolean(item));b.dataset.suggested=String(Boolean(aim&&!o&&canPlace(aim,i)));b.dataset.itemKind=item||'';b.dataset.ready=String(s.stage===2&&!s.moved);b.dataset.supported=String(root&&s.supports.includes(item));
   b.disabled=s.stage!==2||s.moved;
-  const mention=item?H.furniture[item].name:'frei';const display=item?(root?(zone?'Sandzone':H.furniture[item].name):''):'';
+  const mention=item?H.furniture[item].name:'frei';const display=item?(root?(zone?'Sandzone':(item==='house'?'Haus':item==='digbox'?'Buddelbox':H.furniture[item].name)):''):'';
   b.setAttribute('aria-label',name+', '+mention+(root&&item==='house'&&s.waterOnHouse?', Wassernapf auf dem Dach':''));b.title=name+' · '+mention;
   if(root&&item){
    const group=el('span',undefined,'piece');group.append(icon(H.furniture[item].icon));
@@ -533,7 +613,7 @@ function updatePlan(focusSlot){
  });
  if(s.moved){const pet=icon('hamster',H.species[s.species].color);pet.id='resident';board.append(pet);}
  $('#measure').textContent=`${s.length} × ${s.width} × ${s.height} cm · ${format(s.length*s.width/10000)} m²`;
- $('#place-tip').textContent=status||(s.bedding?s.depth+' cm Einstreu im Buddelbereich':s.stage===2?(board.hidden?'Zum Platzieren: 2D oder 3D wählen.':'Leerer Boden · Platz antippen und Zubehör wählen.'):'Innenmaße in Zentimetern');
+ $('#place-tip').textContent=status||(aim?`Platz für ${H.furniture[aim].name} wählen. Geeignete Felder sind markiert.`:'')||(s.bedding?s.depth+' cm Einstreu im Buddelbereich':s.stage===2?(board.hidden?'Zum Platzieren: 2D oder 3D wählen.':'Leerer Boden · Platz antippen und Zubehör wählen.'):'Innenmaße in Zentimetern');
  elevation();
  if(Number.isInteger(focusSlot))board.querySelector(`[data-slot="${focusSlot}"]`)?.focus({preventScroll:true});
 }
@@ -560,8 +640,94 @@ function guide(){
  'Geschafft! Jetzt kann dein Hamster in Ruhe sein neues Zuhause erkunden. Wenn mal ein echter Hamster einziehen soll, besprich den Plan vorher mit seiner Pflegestelle.'
  ][s.stage];
 }
-function choose(item){chosen=item;status='';all('button[data-item]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.item===item)));$('#item-tip').textContent=H.furniture[item].tip;updatePlan();}
-function refresh(){persist();updatePlan();updateChecks();updateButton();refreshTools();}
+function itemHint(item){
+ const size=H.itemSize(s,item);
+ if(item==='wheel')return `${H.furniture.wheel.tip} Für diese Art: mindestens ${H.species[s.species].wheel} cm Innendurchmesser. Lass vor dem Rad Platz zum Einsteigen.`;
+ if(item==='hazel')return H.furniture.hazel.tip+' Reinige geeignete Zweige vor der Verwendung. Manche Pflegestellen erhitzen geeignetes, unbehandeltes Holz nach der Reinigung. Das macht ungeeignetes Holz nicht sicher. Lass das Holz trocken und kühl werden.';
+ if(item==='sand')return `${H.furniture.sand.tip} ${s.species==='robo'?'Plane eine ganze freie Reihe ein: ein Drittel des Bodens.':'Die große Schale misst im Spiel 30 × 25 cm.'}`;
+ const where={house:'Das Haus kommt in den tiefen Buddelbereich, der Eingang bleibt frei.',hide:'Gut erreichbar auf dem Weg zwischen Haus und Futter platzieren.',water:'Auf einer sicheren, ebenen Fläche oder auf dem Hausdach aufstellen.',digbox:'An die Frontscheibe stellen, damit man beim Buddeln zuschauen kann.'}[item]||'';
+ return [H.furniture[item].tip,where,size?`Stellfläche im Plan: etwa ${size.join(' × ')} cm.`:''].filter(Boolean).join(' ');
+}
+function choose(item){chosen=item;status='';if(s.stage===2)$('#benny').textContent=itemHint(item);all('button[data-item]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.item===item)));const tip=$('#item-tip');if(tip)tip.textContent=itemHint(item);updatePlan();}
+function canPlace(item,i){return H.place({...s,slots:[...s.slots]},item,i);}
+function startPlace(item){
+ if(s.stage!==2||s.moved)return;
+ choose(item);aim=item;panning=false;
+ if(Object.hasOwn(sideNames,s.view))setView('2d');else updatePlan();
+ $('.preview').scrollIntoView({block:'start'});$('#board').querySelector('[data-suggested=true]')?.focus({preventScroll:true});
+}
+function equipmentFields(item,rootId){
+ const area=el('div',undefined,'equipment-fields');
+ if(item==='wheel'){
+  const input=number('Laufrad: Innendurchmesser in cm','diameter',18,36);
+  input.querySelector('input').id=rootId+'-diameter';
+  const min=H.species[s.species].wheel;
+  const advised=button(`Passende Größe: ${min} cm wählen`,()=>{const v=input.querySelector('input');v.value=min;v.dispatchEvent(new Event('change'));});
+  area.append(input,advised,el('small','Wichtig: geschlossene, durchgehende Lauffläche ohne Sprossen.'));
+ }else if(item==='sand'){
+  const input=select('Sandbad-Größe',[['small','Kleine Schale'],['large','Große Schale (30 × 25 cm)'],['zone','Sandzone (⅓ der Fläche)']],'sandSize');
+  input.querySelector('select').id=rootId+'-sand';
+  area.append(input);
+ }
+ return area;
+}
+function openEquipment(item){
+ const body=el('div',undefined,'equipment-panel'),note=el('p',itemHint(item));
+ const idx=s.slots.indexOf(item);
+ const actions=el('div',undefined,'tool-actions');
+ const placeBtn=button(idx>=0?'Neuen Platz wählen':'Platz im Gehege wählen',()=>{H.acquire(s,item);persist();$('#dialog').addEventListener('close',()=>startPlace(item),{once:true});$('#dialog').close();});
+ actions.append(placeBtn);
+ if(idx>=0&&H.heavy.includes(item))actions.append(button(s.supports.includes(item)?'Stützen stehen':'Auf Stützen stellen',()=>{H.support(s,item);refresh();$('#dialog').close();}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(item))));
+ if(item==='water'&&s.slots.includes('house'))actions.append(button('Napf aufs Haus stellen',()=>{H.onRoof(s);refresh();$('#dialog').close();}));
+ if(idx>=0||item==='water'&&s.waterOnHouse)actions.append(button('Entfernen',()=>{H.remove(s,item);refresh();$('#dialog').close();}));
+ body.append(note,equipmentFields(item,'item'),actions);
+ if(item==='hazel'){
+  const source=el('a','Pflegestelle: Holzzubehör reinigen');source.href='https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/';source.target='_blank';source.rel='noopener';body.append(source);
+ }
+ openDialog(H.furniture[item].name,body);
+}
+function openShop(tab){
+ let mode=tab;
+ const body=el('div',undefined,'shop'),nav=el('div',undefined,'shop-nav'),feedback=el('p','Alles hier bleibt im Spiel. Es kostet kein echtes Geld.','shop-feedback'),items=el('div',undefined,'shop-stock');
+ feedback.setAttribute('role','status');
+ const cages=button('Gehege',()=>draw('cages')),fittings=button('Zubehör',()=>draw('fittings'));
+ nav.append(cages,fittings);body.append(nav,feedback,items);
+ function draw(which){
+  mode=which;cages.setAttribute('aria-pressed',String(which==='cages'));fittings.setAttribute('aria-pressed',String(which==='fittings'));items.replaceChildren();
+  if(which==='cages'){
+   for(const offer of H.offers){
+    const card=el('article',undefined,'shop-card'),[l,w,h]=offer.size;
+    const take=button('Im Spiel kaufen',()=>{
+     const r=H.enclosureOffer(s,offer,true);
+     if(!r.ok){feedback.textContent='Andy: Nein, das ist für deinen Hamster zu klein. '+r.reason;feedback.dataset.error='true';feedback.scrollIntoView({block:'nearest'});return;}
+     feedback.dataset.error='false';feedback.textContent=`Andy: ${l} × ${w} × ${h} cm passen. Der belüftete Deckel ist dabei.`;
+     status='Gehege aus dem Laden übernommen.';persist();render();card.dataset.bought='true';feedback.scrollIntoView({block:'nearest'});
+    });
+    take.setAttribute('aria-label',offer.name+' im Spiel kaufen');
+    card.append(el('strong',offer.name),el('p',`${l} × ${w} × ${h} cm · ${format(l*w/10000)} m²`),take);items.append(card);
+   }
+  }else{
+   for(const [key,f] of Object.entries(H.furniture)){
+    const card=el('article',undefined,'shop-card');
+    const take=button(isPlaced(key)?'Eingerichtet':s.owned.includes(key)?'Im Vorrat':'In den Vorrat',()=>{
+     H.acquire(s,key);persist();take.textContent='Im Vorrat';take.disabled=true;feedback.dataset.error='false';feedback.textContent=f.name+' ist jetzt im Vorrat. Du kannst es beim Einrichten aufstellen.';refreshShopLabels();
+    });
+    take.disabled=s.owned.includes(key);take.setAttribute('aria-label',f.name+' in den Vorrat');
+    card.append(el('strong',f.name),el('p',itemHint(key)),take);
+    if(s.stage===2)card.append(button('Platz wählen',()=>{H.acquire(s,key);persist();$('#dialog').addEventListener('close',()=>startPlace(key),{once:true});$('#dialog').close();}));
+    items.append(card);
+   }
+  }
+ }
+ draw(mode);openDialog('Hamsterladen',body);
+}
+function refreshShopLabels(){
+ const e=$('#stock-count');if(e)e.textContent=availableStock()+' im Vorrat';
+}
+function isPlaced(item){return s.slots.includes(item)||item==='water'&&s.waterOnHouse;}
+function availableStock(){return s.owned.filter(item=>!isPlaced(item)).length;
+}
+function refresh(){persist();updatePlan();updateChecks();updateButton();refreshTools();refreshShopLabels();}
 function refreshTools(){
  const b=$('#set-support');if(b){const placed=s.slots.includes(chosen);b.disabled=!placed||!H.heavy.includes(chosen)||s.supports.includes(chosen);b.textContent=s.supports.includes(chosen)?'Stützen stehen':'Auf Stützen stellen';}
  const roof=$('#set-roof');if(roof){roof.disabled=!s.slots.includes('house')||s.waterOnHouse;roof.textContent=s.waterOnHouse?'Napf steht auf dem Haus':'Napf aufs Haus stellen';}
@@ -574,25 +740,62 @@ function slotDialog(i){
  });
  if(o){
   const key=o.item;
-  controls.append(el('p',H.furniture[key].tip));
-  if(H.heavy.includes(key)&&!s.supports.includes(key))controls.append(act('Auf Stützen stellen',()=>{H.support(s,key);status='Stützen gesetzt: '+H.furniture[key].name+'.';}));
+  controls.append(el('p',itemHint(key)));
+  if(['wheel','sand'].includes(key))controls.append(equipmentFields(key,'slot'));
+  if(H.heavy.includes(key)&&!s.supports.includes(key))controls.append(act('Auf Stützen stellen',()=>{H.support(s,key);status='Stützen gesetzt: '+H.furniture[key].name+'.';}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(key))));
   if(key==='house'&&!s.waterOnHouse)controls.append(act('Napf aufs Haus stellen',()=>{H.onRoof(s);status='Der Napf steht jetzt auf dem Mehrkammernhaus.';}));
   if(key==='house'&&s.waterOnHouse)controls.append(act('Napf vom Dach nehmen',()=>{H.remove(s,'water');status='Wassernapf entfernt.';}));
-  controls.append(act('Anderswo hinstellen',()=>{choose(key);status='Wähle einen neuen freien Platz für '+H.furniture[key].name+'.';}),act('Entfernen',()=>{H.remove(s,key);status=H.furniture[key].name+' entfernt.';}));
+  controls.append(act('Anderswo hinstellen',()=>{choose(key);aim=key;status='';}),act('Entfernen',()=>{H.remove(s,key);status=H.furniture[key].name+' entfernt.';}));
  }else{
-  controls.append(el('p','Große Gegenstände brauchen mehrere freie Felder. Wähle, was hier stehen soll.'));
-  for(const [key,f] of Object.entries(H.furniture).sort(([a],[b])=>Number(b===chosen)-Number(a===chosen))){
-   const trial={...s,slots:[...s.slots]};
-   const b=act(f.name,()=>{choose(key);place(i,false);});b.disabled=!H.place(trial,key,i);controls.append(b);
+  controls.append(el('p','Wähle, was hier stehen soll. Große Gegenstände brauchen mehrere freie Felder.'));
+  for(const [key,f] of Object.entries(H.furniture).sort(([a],[b])=>Number(s.owned.includes(b))-Number(s.owned.includes(a))||Number(b===chosen)-Number(a===chosen))){
+   const card=el('div',undefined,'placement-option');
+   const b=act(f.name,()=>{choose(key);aim=null;tryPlace(i);});b.disabled=!canPlace(key,i);
+   const size=key==='wheel'?`Ø ${s.diameter} cm`:H.itemSize(s,key)?.join(' × ')+' cm';
+   const label=key==='sand'&&s.sandSize==='zone'?'⅓ der Fläche':size;
+   card.append(b,el('small',b.disabled?'Passt hier nicht':(isPlaced(key)?'Versetzen':s.owned.includes(key)?'Im Vorrat':'Aus dem Laden holen')+' · '+label));
+   controls.append(card);
   }
+  controls.append(button('Laufradgröße ändern',()=>{switchEquipment('wheel');}));
  }
  openDialog(o?H.furniture[o.item].name:H.positions[i],controls);
 }
-function place(index,focus){
+function switchDialog(fn){
+ $('#dialog').addEventListener('close',fn,{once:true});$('#dialog').close();
+}
+function switchEquipment(item){switchDialog(()=>openEquipment(item));}
+function openWorkshop(item){
+ const body=el('div',undefined,'workshop');
+ body.append(el('p','Andy: Schwere Dinge gehören auf eine feste Platte mit Stützen bis zum Gehegeboden. So kann beim Buddeln nichts absacken.'));
+ const steps=el('ol');
+ for(const line of [
+  'Lass dir eine unbehandelte, ausreichend feste Buchen- oder Pappelsperrholzplatte im Baumarkt zuschneiden. Verwende hier kein Kiefern- oder anderes Nadelholz. Glätte Schnittkanten und kontrolliere das Holz auf Splitter.',
+  'Nimm gleich lange Buchenrundstäbe. Hamsterpfötchen Oldenburg nennt 15 mm Durchmesser als Untergrenze für angenagte Stelzen. Verwende bei größeren oder schwereren Teilen stärkere Stützen und eine dickere Platte. Das Maß allein garantiert keine Tragfähigkeit.',
+  'Befestige die Stützen fest und standsicher. Falls du schraubst: bohre vor und verwende nur Schrauben, deren Köpfe und Spitzen weder herausstehen noch für den Hamster erreichbar sind. Falls du leimst: lösemittelfreien Holzleim verwenden, Überstände abwischen und nach Herstellerangabe vollständig aushärten lassen.',
+  'Gerade, trockene und kräftige Haselstücke kommen nur infrage, wenn sie nicht morsch sind, keine Spitzen haben und sich so stabil montieren lassen wie Rundholz. Bei Zweifeln nimm glattes Buchenrundholz. Bei angenagten oder lockeren Stützen sofort nachbessern.',
+  'Stell die Ebene vor dem Einstreuen auf den festen Gehegeboden, prüfe sie mit dem vorgesehenen Gewicht auf Wackeln und Kippen und halte Einstieg und Laufwege frei.'
+ ])steps.append(el('li',line));
+ const source=el('a','Pflegestelle Hamsterpfötchen Oldenburg: Artgerechtes Zubehör');source.href='https://www.hamsterpfoetchen-oldenburg.de/artgerechtes-zubehor';source.target='_blank';source.rel='noopener';
+ body.append(steps,source);
+ if(item&&s.slots.includes(item)&&H.heavy.includes(item)){
+  const confirm=el('label',undefined,'switch'),tick=el('input');tick.type='checkbox';
+  confirm.append(tick,el('span','Im Spiel geprüft: Stützen stehen fest, keine scharfen Kanten.'));
+  const use=button('Selbstbau verwenden',()=>{
+   if(!tick.checked)return;H.support(s,item);status='Selbstgebaute Stütze gesetzt: '+H.furniture[item].name+'.';refresh();$('#dialog').close();
+  });use.disabled=true;tick.onchange=()=>use.disabled=!tick.checked;
+  body.append(confirm,use);
+ }else body.append(el('p','Tippe auf ein bereits platziertes schweres Zubehör, um dort eine selbstgebaute Stütze einzusetzen.','compact'));
+ openDialog('Werkstatt: Stützen selber bauen',body);
+}
+function tryPlace(index){
  if(H.place(s,chosen,index)){
-  status=`${H.furniture[chosen].name}: ${H.positions[index].toLowerCase()} platziert.`;persist();
- }else status='Das passt hier nicht. Größere Dinge brauchen mehrere freie Felder.';
- updatePlan(focus?index:undefined);updateChecks();updateButton();refreshTools();
+  status=`${H.furniture[chosen].name}: ${H.positions[index].toLowerCase()} platziert.`;persist();return true;
+ }
+ status='Das passt hier nicht. Größere Dinge brauchen mehrere freie Felder.';return false;
+}
+function place(index,focus){
+ if(tryPlace(index))aim=null;
+ updatePlan(focus?index:undefined);updateChecks();updateButton();refreshTools();refreshShopLabels();
 }
 function render(focus=false){
  const work=$('#form'),a=H.species[s.species];work.replaceChildren();document.body.dataset.stage=s.stage;
@@ -607,7 +810,8 @@ function render(focus=false){
  }else if(s.stage===1){
   const row=el('div',undefined,'dim-list');row.append(number('Länge (cm)','length',60,220),number('Breite (cm)','width',35,120),number('Höhe (cm)','height',40,100));
   const preset=button('Vorschlag: '+a.preset.join(' × ')+' cm',()=>{H.applyPreset(s);s.bedding=false;persist();render();$('#preset').focus({preventScroll:true});});preset.id='preset';
-  work.append(preset,row,select('Abdeckung',[['closed','Geschlossener Deckel'],['vented','Gesicherter Gitterdeckel']],'cover'));
+  const shop=button('Gehege im Laden ansehen',()=>openShop('cages'));shop.className='shop-launch';
+  work.append(shop,preset,row,select('Abdeckung',[['closed','Geschlossener Deckel'],['vented','Gesicherter Gitterdeckel']],'cover'));
   const cover=$('#cover');cover.value=s.vent?'vented':'closed';cover.onchange=()=>{s.vent=cover.value==='vented';persist();updatePlan();updateChecks();};
  }else if(s.stage===2){
   const inv=el('div',undefined,'inventory'),loc=el('div',undefined,'location'),label=el('label','Stellplatz','field');label.htmlFor='placement';
@@ -617,13 +821,19 @@ function render(focus=false){
   const options=el('select');options.id='placement';H.positions.forEach((n,i)=>{const o=el('option',n);o.value=i;options.append(o);});
   label.append(options);loc.append(label,button('Platzieren',()=>place(Number(options.value),false)));
   const controls=el('div',undefined,'setup-options');controls.append(select('Sandbad',[['small','Kleine Schale'],['large','Große Schale (30 × 25 cm)'],['zone','Sandzone (⅓ der Fläche)']],'sandSize'),
-  number('Rad Ø (cm)','diameter',18,36));
+  number('Laufrad innen (cm)','diameter',18,36));
   const actions=el('div',undefined,'tool-actions');
   const supports=button('Auf Stützen stellen',()=>{if(H.support(s,chosen)){status='Stützen gesetzt: '+H.furniture[chosen].name+'.';refresh();}});supports.id='set-support';
   const roof=button('Napf aufs Haus stellen',()=>{if(H.onRoof(s)){status='Der Napf steht jetzt auf dem Mehrkammernhaus.';refresh();}});roof.id='set-roof';
   const clear=button('Entfernen',()=>{status=H.remove(s,chosen)?H.furniture[chosen].name+' entfernt.':'Dieses Zubehör steht noch nicht im Gehege.';refresh();});
   actions.append(supports,roof,clear);cabinet.append(actions);
-  work.append(el('p','Tippe auf einen Platz im Plan. Du kannst Gegenstände dort auch verschieben oder auf Stützen setzen.','compact'),controls,cabinet);
+  const supply=el('div',undefined,'supply');
+  const shop=button('Zubehörladen',()=>openShop('fittings'));shop.className='shop-launch';
+  const stock=el('span',availableStock()+' im Vorrat','compact');stock.id='stock-count';
+  supply.append(shop,button('Selber bauen',()=>openWorkshop()),stock);
+  const shortcuts=el('div',undefined,'equipment-shortcuts');
+  for(const key of ['wheel','house','sand','water'])shortcuts.append(button(key==='wheel'?'Laufrad einstellen':H.furniture[key].name,()=>openEquipment(key)));
+  work.append(el('p','Tippe auf einen Platz im Plan oder wähle Zubehör. Andy erklärt Größe und Aufstellung.','compact'),supply,shortcuts,controls,cabinet);
  }else if(s.stage===3){
   const depth=number('Einstreu im Buddelbereich (cm)','depth',5,55);
   const spread=button('Einstreu verteilen',()=>{
@@ -632,7 +842,7 @@ function render(focus=false){
   });spread.id='spread';
   work.append(depth,spread,el('p','Tiefe Einstreu hält Gänge stabil. Das eingegrabene Mehrkammernhaus bleibt über den Eingang erreichbar.','compact'));
  }else{
-  const result=el('div',undefined,'result');result.append(el('p',a.name+' ist eingezogen.'),el('p','Kapitel 1 ist abgeschlossen. Füttern, Wasser wechseln und die tägliche Pflege folgen in einer späteren Version.'));work.append(result);
+  const result=el('div',undefined,'result');result.append(el('p',a.name+' ist eingezogen.'),el('p','Kapitel 1 ist abgeschlossen. Füttern, Wasser wechseln und die tägliche Pflege folgen in einer späteren Version.'),button('Neu anfangen',confirmReset));work.append(result);
  }
  if(s.stage<4){
   const c=button(['Gehege planen','Zur Einrichtung','Weiter zur Einstreu','Hamster einziehen lassen'][s.stage],next);c.className='view-plan';work.append(c);
@@ -640,7 +850,7 @@ function render(focus=false){
  guide();updatePlan();updateChecks();updateButton();refreshTools();
  if(focus){const title=$('#work-title');title.focus({preventScroll:true});if(s.stage>0&&innerWidth<730)title.scrollIntoView({block:'nearest'});}
 }
-function go(n){s.stage=n;status='';persist();render(true);}
+function go(n){s.stage=n;aim=null;panning=false;status='';persist();render(true);}
 function next(){
  if(!liveReady||s.moved)return;
  if(s.stage===0)return go(1);
@@ -657,19 +867,28 @@ $('#dialog').addEventListener('close',()=>{if(restoreSlot!==null){const i=restor
 $('#help').onclick=()=>{
  const description=[
  'Wähle einen Dsungaren, einen Roborowski oder einen Goldhamster. Tippe auf „Weiter“, dann legst du die Größe des Geheges fest.',
- 'Übernimm Andys Vorschlag oder trage die Innenmaße in Zentimetern ein. 120 × 50 × 50 cm passen für den Zwerghamster, 160 × 65 × 60 cm zum großzügigen Lernziel für Goldhamster. Wähle einen belüfteten, gesicherten Deckel.',
- 'Tippe auf ein freies Feld und wähle Zubehör. Größere Dinge belegen mehrere Felder. Tippe auf ein schweres Teil und wähle „Auf Stützen stellen“. In „Vorne“ oder „Hinten“ siehst du die Stützen auf dem Boden.',
+ 'Wähle im Laden ein Gehege oder trage die Innenmaße für deinen Eigenbau ein. 120 × 50 × 50 cm passen für den Zwerghamster, 160 × 65 × 60 cm zum großzügigen Lernziel für Goldhamster. Wähle einen belüfteten, gesicherten Deckel.',
+ 'Tippe auf ein freies Feld oder wähle im Zubehörladen einen Gegenstand. Größere Dinge belegen mehrere Felder. Unter „Laufrad einstellen“ findest du den passenden Innendurchmesser. Tippe auf ein schweres Teil und wähle „Auf Stützen stellen“. In „Vorne“ oder „Hinten“ siehst du die Stützen auf dem Boden.',
  'Erst jetzt verteilst du die Einstreu. Stelle die Tiefe ein, tippe „Einstreu verteilen“ und schau in der Seitenansicht nach. Wenn alle Häkchen da sind, kann dein Hamster einziehen.',
  'Du hast das Gehege eingerichtet. Dein Hamster ist eingezogen. Die tägliche Pflege kommt später.'
  ][s.stage];const sources=document.querySelector('.info details').cloneNode(true);
- openDialog('Hilfe',el('p',description),el('p','Mit „2D“, „3D“, „Vorne“ und „Hinten“ wechselst du die Sicht. In 3D kannst du mit den Pfeilen drehen oder am Rand ziehen. „Mitte“ setzt die Kamera zurück.'),sources);
+ openDialog('Hilfe',el('p',description),el('p','Unter „Seite“ wechselst du zwischen vorne, hinten, links und rechts. Mit + und − zoomst du. Aktiviere „Verschieben“, um den Plan zu ziehen. In 3D drehen die Pfeile, „Einpassen“ setzt die Kamera zurück.'),sources);
 };
+function confirmReset(){
+ const question=el('p','Möchtest du wirklich neu anfangen? Dein aktuelles Gehege und dein Vorrat werden zurückgesetzt. Andere 4M3-Spielstände bleiben unberührt.');
+ const cancel=button('Abbrechen',()=>$('#dialog').close());
+ const accept=button('Ja, neu anfangen',()=>{
+  s=H.initial();chosen='house';aim=null;panning=false;status='';angle=-9;panX=panY=0;magnify=1;persist();
+  $('#dialog').addEventListener('close',()=>{render();window.scrollTo(0,0);$('#hamster-dsungare').focus({preventScroll:true});},{once:true});
+  $('#dialog').close();
+ });
+ if($('#dialog').open){$('#dialog-title').textContent='Wirklich neu anfangen?';$('#dialog-content').replaceChildren(question,cancel,accept);}
+ else openDialog('Wirklich neu anfangen?',question,cancel,accept);
+ cancel.focus();
+}
 $('#settings').onclick=()=>{
  const storage=el('p');storage.id='storage';
- const reset=button('Gehege neu beginnen',()=>{
-  const question=el('p','Dein aktuelles Gehege wird durch einen leeren Plan ersetzt. Andere 4M3-Spielstände bleiben unberührt.');
-  $('#dialog-content').replaceChildren(question,button('Neuen Plan beginnen',()=>{s=H.initial();chosen='house';status='';persist();$('#dialog').close();render(true);}),button('Abbrechen',()=>$('#dialog').close()));
- });
+ const reset=button('Gehege neu beginnen',confirmReset);
  const profile=el('a','Gemeinsames 4M3-Spielerprofil');profile.href='https://4m3projects.github.io/infos/projekte/spiele/#spielerprofil';profile.target='_blank';profile.rel='noopener';const p=el('p');p.append(profile);
  openDialog('Einstellungen',storage,p,reset);updateStorageText();
 };
@@ -682,13 +901,16 @@ const full=$('#fullscreen');
 if(!document.documentElement.requestFullscreen)full.hidden=true;
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{}};
 document.addEventListener('fullscreenchange',()=>full.setAttribute('aria-label',document.fullscreenElement?'Vollbild beenden':'Vollbild'));
-all('button[data-view]').forEach(b=>b.onclick=()=>{s.view=b.dataset.view;persist();updatePlan();});
+all('button[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('#side-view').onchange=e=>{if(e.target.value)setView(e.target.value);};
 $('#rotate-left').onclick=()=>{angle=clamp(angle-9,-27,27);camera();};
 $('#rotate-right').onclick=()=>{angle=clamp(angle+9,-27,27);camera();};
-$('#camera-reset').onclick=()=>{angle=-9;pan=0;camera();};
+$('#zoom-in').onclick=()=>zoom(.20);$('#zoom-out').onclick=()=>zoom(-.20);
+$('#pan-toggle').onclick=()=>{panning=!panning;camera();};
+$('#camera-reset').onclick=()=>{angle=-9;panX=panY=0;magnify=1;panning=false;camera();};
 if(typeof ResizeObserver==='function')new ResizeObserver(camera).observe($('#scene'));else window.addEventListener('resize',camera);
-$('#scene').addEventListener('pointerdown',e=>{if(s.view!=='3d'||e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,angle,pan};e.currentTarget.setPointerCapture(e.pointerId);});
-$('#scene').addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x;angle=clamp(drag.angle+dx*.17,-27,27);pan=clamp(drag.pan+dx*.045,-9,9);camera();});
+$('#scene').addEventListener('pointerdown',e=>{if(!panning)return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY};e.currentTarget.setPointerCapture(e.pointerId);});
+$('#scene').addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;panX=drag.panX+e.clientX-drag.x;panY=drag.panY+e.clientY-drag.y;camera();});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('#scene').addEventListener(event,()=>drag=null);
 all('[data-step]').forEach(b=>b.onclick=()=>go(Number(b.dataset.step)));
 if(document.documentElement.hasAttribute('data-offline'))$('#download').hidden=true;
