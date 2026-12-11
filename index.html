@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153d32">
+<title>Hamsterheim 4M3 · Hamster-Simulation 4M3</title>
+<meta name="description" content="Wähle einen Hamster und richte mit Andy sein Gehege ein. Eine kostenlose Einzelspieler-Beta von 4M3.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hamsterheim 4M3 · Hamster-Simulation 4M3">
+<meta property="og:description" content="Bau mit Andy ein Zuhause für deinen Hamster. Eine spielbare Beta von 4M3.">
+<meta property="og:url" content="https://4m3projects.github.io/hamster-simulation/">
+<meta property="og:image" content="https://4m3projects.github.io/bilder/teilen/hamster-simulation.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Hamsterheim 4M3: ein Hamster neben einem eingerichteten Gehege">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="shared/saved-games.js?v=1"></script><script defer src="model.js?v=1"></script><script defer src="app.js?v=1"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="hamster" viewBox="0 0 120 102">
+<ellipse cx="60" cy="91" rx="43" ry="8" fill="#263e30" opacity=".14"/>
+<ellipse cx="33" cy="26" rx="16" ry="17" fill="currentColor"/><ellipse cx="86" cy="26" rx="16" ry="17" fill="currentColor"/>
+<circle cx="33" cy="26" r="9" fill="#d58b7f"/><circle cx="86" cy="26" r="9" fill="#d58b7f"/>
+<path d="M17 65c0-26 16-48 43-48s43 22 43 48c0 20-16 29-43 29s-43-9-43-29" fill="currentColor"/>
+<path d="M18 69c5-14 17-11 25-18 6-5 12-1 17 2 5-3 11-7 17-2 8 7 20 4 25 18-3 17-18 25-42 25S21 86 18 69" fill="#fff1d2"/>
+<ellipse cx="40" cy="50" rx="6" ry="8" fill="#252821"/><ellipse cx="80" cy="50" rx="6" ry="8" fill="#252821"/>
+<circle cx="42" cy="48" r="2" fill="#fff"/><circle cx="82" cy="48" r="2" fill="#fff"/>
+<path d="M54 61q6-5 12 0l-6 7z" fill="#9c5452"/><path d="M60 66v6m-7 0q3 4 7 0 4 4 7 0" fill="none" stroke="#6b4c3a" stroke-width="2" stroke-linecap="round"/>
+<path d="M24 62l-12-3m12 8-13 2m85-7 12-3m-12 8 13 2" fill="none" stroke="#fff1d2" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="43" cy="87" rx="8" ry="4" fill="#d58b7f"/><ellipse cx="77" cy="87" rx="8" ry="4" fill="#d58b7f"/>
+</symbol>
+<symbol id="house" viewBox="0 0 100 85"><path d="M10 33h78v42H10z" fill="#bb7845"/><path d="M88 33l8-13v44l-8 11z" fill="#8d5838"/><path d="M7 36l10-17h81l-10 17z" fill="#e1ae6c"/><path d="M25 75V60q10-19 20 0v15m15 0V60q9-19 18 0v15" fill="#61422f"/><path d="M14 43h70M14 49h70" stroke="#9e613c" opacity=".6"/></symbol>
+<symbol id="wheel" viewBox="0 0 100 85"><ellipse cx="52" cy="74" rx="37" ry="7" fill="#876b47"/><path d="M48 50h10v22H48z" fill="#815332"/><circle cx="52" cy="37" r="32" fill="#805131"/><circle cx="48" cy="35" r="29" fill="#e9b972" stroke="#a97045" stroke-width="5"/><circle cx="48" cy="35" r="21" fill="#bd8953" stroke="#f8d08a" stroke-width="5"/><path d="M31 45q17 19 34 0" fill="none" stroke="#ab7546" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="35" r="4" fill="#764b32"/></symbol>
+<symbol id="sand" viewBox="0 0 100 85"><path d="M12 43l9 23q29 17 58 0l9-23" fill="#9c8050"/><ellipse cx="50" cy="42" rx="38" ry="20" fill="#ffdd9b" stroke="#c69058" stroke-width="5"/><path d="M24 41q15-9 24 0t27-1M32 50q12-8 21-1" fill="none" stroke="#d4ae73" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="hide" viewBox="0 0 100 85"><path d="M18 67c0-34 11-51 34-51s31 17 31 51c-19 15-48 15-65 0z" fill="#62a890"/><path d="M27 67c0-29 26-31 31 0-7 6-23 7-31 0" fill="#214e43"/><path d="M38 27q24-9 35 14" stroke="#a7d6bc" stroke-width="5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="water" viewBox="0 0 100 85"><path d="M20 42l8 20q22 15 44 0l8-20" fill="#477b86"/><ellipse cx="50" cy="42" rx="30" ry="16" fill="#a9e3e1" stroke="#649fa4" stroke-width="5"/><path d="M34 42q11-7 25-3" stroke="#f7ffff" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+<header class="topbar"><nav aria-label="Brotkrümel"><a href="https://4m3projects.github.io/infos/projekte/spiele/">Spiele</a><span aria-hidden="true">/</span><strong>Hamster-Simulation</strong></nav><button id="help" class="icon" aria-label="Hilfe">?</button></header>
+<main id="main">
+ <section class="intro"><div class="eyebrow"><span class="badge">BETA</span> EINZELSPIELER · KAPITEL 1</div><h1>Hamsterheim 4M3</h1><p>Richte ein Zuhause ein, bevor dein Hamster einzieht.</p></section>
+ <div class="steps" aria-label="Kapitelabschnitte"><button data-step="0">1 <span>Hamster</span></button><button data-step="1">2 <span>Gehege</span></button><button data-step="2">3 <span>Einrichtung</span></button></div>
+ <div class="workspace">
+  <section class="preview card" aria-labelledby="plan-title">
+   <div class="card-head"><div><p class="eyebrow">DEIN BAUPLAN</p><h2 id="plan-title">Gehege</h2></div><div class="views" aria-label="Ansicht"><button data-view="2d">2D</button><button data-view="3d">3D</button></div></div>
+   <div id="scene"><div id="board" aria-label="Stellplätze im Gehege"></div></div>
+   <p class="measure" id="measure"></p><p id="place-tip" class="compact" aria-live="polite"></p>
+  </section>
+  <div class="side"><aside class="benny card"><img src="assets/andy.webp" alt="" width="68" height="68"><div><strong>Andy erklärt</strong><p id="benny"></p></div></aside>
+  <section class="work card" id="work" aria-labelledby="work-title"><h2 id="work-title" tabindex="-1"></h2><div id="form"></div><div id="checks"></div></section></div>
+ </div>
+ <section class="info"><p>Spielbare Testversion. Das erste Kapitel endet mit dem Einzug. Hunger und tägliche Pflege sind noch nicht Teil der Beta.</p><details><summary>Gehege-Regeln und Quellen</summary><p>Die Maße sind großzügige Lernziele für dieses Spiel und keine gesetzlichen Mindestmaße. Die Einrichtung ist als Planungsskizze vereinfacht; deine Pflegestelle kann dir sagen, was genau dein echter Hamster braucht.</p><ul><li><a href="https://www.hamsterpfoetchen-oldenburg.de/vermittlungsbedingungen">Hamsterpfötchen Oldenburg: Vermittlungsbedingungen</a></li><li><a href="https://www.hamsternestnordwest-auffangstation.de/vermittlungsbedingungen/">Hamsternest Nordwest: Vermittlungsbedingungen</a></li></ul></details></section>
+</main>
+<footer class="dock" aria-label="Spielwerkzeuge"><div><a class="dock-button" href="https://4m3projects.github.io/">4M3 ↗</a><button id="settings" aria-label="Einstellungen" title="Einstellungen">⚙</button><a id="download" class="dock-button" download="Hamsterheim-4M3.html" href="download/hamsterheim-4m3.html" aria-label="HTML-Download" title="HTML-Download">↓</a></div><button id="next" class="accent"></button><div><button id="fullscreen" aria-label="Vollbild" title="Vollbild">⛶</button><button id="share" aria-label="Teilen" title="Teilen">↗</button></div></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" class="icon" aria-label="Schließen">×</button></div><div id="dialog-content" class="dialog-content"></div></dialog>
+</body></html>
