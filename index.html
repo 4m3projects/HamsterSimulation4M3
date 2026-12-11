@@ -13,8 +13,8 @@
 <meta property="og:image" content="https://4m3projects.github.io/bilder/teilen/hamster-simulation.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Hamsterheim 4M3: ein Hamster neben einem eingerichteten Gehege">
-<link rel="stylesheet" href="style.css?v=7">
-<script defer src="shared/saved-games.js?v=7"></script><script defer src="model.js?v=7"></script><script defer src="app.js?v=7"></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script defer src="shared/saved-games.js?v=7"></script><script defer src="model.js?v=7"></script><script defer src="app.js?v=8"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -76,6 +76,7 @@
     <img id="andy-portrait" alt="" width="512" height="512" decoding="async" referrerpolicy="no-referrer" hidden>
     <svg id="andy-fallback" aria-hidden="true" viewBox="0 0 120 102"><use href="#hamster"></use></svg>
     <span id="andy-pose-mark" aria-hidden="true"></span>
+    <button id="andy-motion" type="button" class="icon" aria-label="Sticker-Animation pausieren" title="Sticker-Animation pausieren" hidden>Ⅱ</button>
    </div>
    <div class="andy-bubble"><h2 id="andy-scene-title"></h2><p id="andy-scene-text"></p></div>
   </div>
@@ -83,7 +84,7 @@
    <p id="andy-voice-status" class="compact" role="status"></p>
    <div class="andy-scene-actions">
     <button id="andy-read" type="button" aria-pressed="false">Vorlesen</button>
-    <a id="andy-stickers" href="https://github.com/4m3projects/sticker4m3/tree/main/stickers/andy" target="_blank" rel="noopener noreferrer">Andys Sticker ↗</a>
+    <a id="andy-stickers" href="https://4m3projects.github.io/sticker4m3/" target="_blank" rel="noopener noreferrer">Andys Sticker ↗</a>
     <button id="andy-next" type="button" autofocus>Weiter</button>
    </div>
   </footer>

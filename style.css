@@ -162,6 +162,7 @@ dialog.andy-dialog{padding:0;border:0;border-radius:20px;width:min(100%,760px);m
 .andy-scene[data-pose=warning] img{transform:rotate(-4deg);animation:andy-alert .36s ease-out both}
 .andy-scene[data-pose=explain] img{transform:rotate(3deg)}
 #andy-pose-mark{position:absolute;right:13%;top:6%;background:#fffaf0;border:2px solid var(--scene-shadow);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:1.5rem;font-weight:780}#andy-pose-mark:empty{display:none}
+#andy-motion{position:absolute;right:4px;bottom:2px;width:44px;height:44px;font-size:1.04rem;line-height:1;background:#fffdf1;border:2px solid var(--scene-shadow);color:#1b3d2c}
 .andy-bubble{position:relative;background:#fff;border:2px solid var(--scene-shadow);border-radius:17px;padding:.65rem .85rem;box-shadow:0 6px 14px #25332b11}
 .andy-bubble::before{content:"";position:absolute;left:45%;top:-9px;width:13px;height:13px;transform:rotate(45deg);background:#fff;border-top:2px solid var(--scene-shadow);border-left:2px solid var(--scene-shadow)}
 .andy-bubble h2{color:inherit;font-size:clamp(1.28rem,4vw,2.1rem);line-height:1.16;margin:0 0 .4rem}.andy-bubble p{margin:0;font-size:clamp(1.03rem,3.8vw,1.31rem);line-height:1.38;color:#25332b}
