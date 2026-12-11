@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict');
 const { chromium }=require('playwright');
+const {join}=require('node:path');
 const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']});
@@ -7,6 +8,22 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
  for(const [w,h,key] of [[320,480,'robo'],[480,320,'dsungare'],[390,844,'gold'],[1280,800,'dsungare']]){
   const context=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600,deviceScaleFactor:1});
   const p=await context.newPage();p.setDefaultTimeout(7500);const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  const stickerRequests=[],landing='https://4m3projects.github.io/sticker4m3/';
+  let blockWarning=w===480;
+  // Optional gate: serve byte-verified public APNGs in a network-isolated test browser.
+  await p.route(landing+'stickers/andy/animated/*.png',async route=>{
+   const name=route.request().url().split('/').pop(),id=name.slice(5,7);
+   stickerRequests.push(id);
+   if(blockWarning&&id==='12'){await route.abort();return;}
+   if(process.env.STICKER_FIXTURES){await route.fulfill({path:join(process.env.STICKER_FIXTURES,'live-'+id+'.png'),contentType:'image/png'});return;}
+   await route.fulfill({path:join(__dirname,'..','assets','andy.webp'),contentType:'image/webp'});
+  });
+  async function pose(id){
+   await p.waitForFunction(id=>{const img=document.querySelector('#andy-portrait');return !img.hidden&&img.naturalWidth>0&&img.getAttribute('src')?.endsWith('/andy-'+id+'.png');},id);
+  }
+  async function still(){
+   await p.waitForFunction(()=>{const img=document.querySelector('#andy-portrait');return !img.hidden&&img.naturalWidth>0&&img.getAttribute('src')?.endsWith('/assets/andy.webp');});
+  }
   if(w===320)await p.addInitScript(()=>{
    let latest=[];
    Object.defineProperty(window,'__testAndyVoice',{get:()=>latest});
@@ -28,17 +45,32 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   }
   await p.goto(origin);assert.equal(await p.locator('#download').count(),0);
   await story().getByRole('heading',{name:'Hallo, schön, dass du da bist!'}).waitFor();
-  assert.equal(await story().getByRole('link',{name:/Andys Sticker/}).getAttribute('href'),'https://github.com/4m3projects/sticker4m3/tree/main/stickers/andy');
-  assert.match(await story().locator('#andy-portrait').getAttribute('src'),/sticker4m3\/main\/stickers\/andy\/andy-01[.]png$|bilder\/team\/andy-256[.]webp$/);
+  assert.equal(await story().getByRole('link',{name:/Andys Sticker/}).getAttribute('href'),landing);
+  await pose('06');assert.deepEqual(stickerRequests,['06']);
+  assert.equal(await p.locator('#andy-fallback').isVisible(),false);
+  const motion=p.locator('#andy-motion'),hit=await motion.boundingBox();
+  assert.ok(hit&&hit.width>=44&&hit.height>=44&&hit.x>=0&&hit.y+hit.height<=h);
+  if(w===320){
+   await tap('#andy-motion');await still();
+   assert.equal(await motion.getAttribute('aria-label'),'Sticker-Animation abspielen');
+   await tap('#andy-motion');await pose('06');
+  }
+  if(w===1280){
+   const before=stickerRequests.length;
+   await p.emulateMedia({reducedMotion:'reduce'});await still();
+   assert.equal(await motion.isVisible(),false);assert.equal(stickerRequests.length,before);
+   await p.emulateMedia({reducedMotion:'no-preference'});await pose('06');
+  }
   const sceneFoot=await p.locator('#andy-next').boundingBox();
   assert.ok(sceneFoot&&sceneFoot.y+sceneFoot.height<=h+1);
   if(w===320){
    await tap('#andy-read');
    assert.match(await p.evaluate(()=>window.__testAndyVoice[0]),/Hallo, schön, dass du da bist/);
   }
-  await tap('#andy-next');await story().getByRole('heading',{name:'Im Laden helfe ich dir.'}).waitFor();
+  await tap('#andy-next');await story().getByRole('heading',{name:'Im Laden helfe ich dir.'}).waitFor();await pose('49');
   if(w===320)assert.match(await p.evaluate(()=>window.__testAndyVoice[1]),/Im Laden helfe ich dir/);
   await tap('#andy-next');await story().waitFor({state:'hidden'});
+  await p.waitForFunction(()=>!document.querySelector('#andy-portrait').hasAttribute('src'));
   await tap('#hamster-'+key);await moveOn();
   assert.equal(await p.locator('#board').isVisible(),false);
   assert.equal(await p.locator('#waiting-plan').isVisible(),true);
@@ -49,6 +81,8 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
   await add('cage-0');await story().getByRole('heading',{name:'Moment, das passt noch nicht!'}).waitFor();
   await story().getByText(/Da fehlt Platz/).waitFor();
   assert.equal(await story().locator('.andy-scene').getAttribute('data-pose'),'warning');
+  if(blockWarning){await still();assert.equal(await motion.isVisible(),false);blockWarning=false;}
+  else await pose('12');
   assert.equal(await dialog().locator('#show-cart').textContent(),'Warenkorb (0)');
   await tap('#andy-next');await story().waitFor({state:'hidden'});
   await dialog().getByText(/Andy: Nein.*Da fehlt Platz/).waitFor();
@@ -73,7 +107,7 @@ const origin=process.env.GAME_URL||'http://127.0.0.1:8760/';
    const goal=dialog().getByRole('progressbar',{name:'Aufgestellte Sandfläche im Verhältnis zum Spielziel'});
    assert.equal(await goal.getAttribute('value'),'0');
    await click(dialog().getByRole('button',{name:'Als Sprechblase ansehen'}));
-   await story().getByRole('heading',{name:'Warum braucht ein Robo mehr Sand?'}).waitFor();
+   await story().getByRole('heading',{name:'Warum braucht ein Robo mehr Sand?'}).waitFor();await pose('04');
    await tap('#andy-next');await story().waitFor({state:'hidden'});
   }else assert.equal(await dialog().getByRole('progressbar').count(),0);
   await add('sand-small');await story().getByRole('heading',{name:'Moment, das passt noch nicht!'}).waitFor();await tap('#andy-next');await story().waitFor({state:'hidden'});

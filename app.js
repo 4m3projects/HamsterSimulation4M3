@@ -7,11 +7,13 @@ let angle=-9,panX=0,panY=0,magnify=1,panning=false,drag=null,restoreSlot=null,ai
 const sideNames={front:'Vorne',back:'Hinten',left:'Links',right:'Rechts'};
 let s=H.initial(),chosen='house',status='',saveBlocked=false,liveReady=false,queue=Promise.resolve(),dialogFrom=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const stickerHome='https://raw.githubusercontent.com/4m3projects/sticker4m3/main/stickers/andy/';
-const sharedAndy='https://4m3projects.github.io/bilder/team/andy-256.webp';
-// Keep sticker artwork in Sticker4M3. Verify new pose paths there before adding them.
-const andyPoses={welcome:stickerHome+'andy-01.png',warning:sharedAndy,explain:sharedAndy,shop:stickerHome+'andy-01.png'};
-let andyLines=[],andyStep=0,andyFrom=null,andyAfter=null,andyReading=false,andySpeech=null;
+const stickerHome='https://4m3projects.github.io/sticker4m3/stickers/andy/animated/';
+const stillAndy=new URL('assets/andy.webp',location.href).href;
+// Sticker4M3-Katalog: Winken (06), Einkaufen (49), Ablehnung (12), Nachdenken (04).
+// Nur die gerade sichtbare Pose laden; Sticker4M3 bleibt die einzige Quelle der Animationen.
+const andyPoses={welcome:'06',shop:'49',warning:'12',explain:'04'};
+const reducedAndy=matchMedia('(prefers-reduced-motion: reduce)');
+let andyLines=[],andyStep=0,andyFrom=null,andyAfter=null,andyReading=false,andySpeech=null,andyMotion=true;
 function introSeen(){
  try{return localStorage.getItem('4m3-hamsterheim-andy-intro-v1')==='1';}catch{return false;}
 }
@@ -35,23 +37,41 @@ function readAndy(){
  note.textContent='';return true;
 }
 function drawAndy(){
- const line=andyLines[andyStep],p=$('#andy-portrait'),fallback=$('#andy-fallback');
+ const line=andyLines[andyStep];
  $('.andy-scene').dataset.pose=line.pose;
  $('#andy-scene-title').textContent=line.title;$('#andy-scene-text').textContent=line.text;
  $('#andy-scene-count').textContent=andyLines.length>1?`${andyStep+1} von ${andyLines.length}`:'';
  $('#andy-pose-mark').textContent=line.pose==='warning'?'!':line.pose==='explain'?'i':'';
  $('#andy-next').textContent='Weiter';
  $('#andy-stickers').hidden=!['welcome','shop'].includes(line.pose);
- const src=andyPoses[line.pose]||sharedAndy;
- if(p.dataset.src!==src){
-  p.dataset.src=src;p.hidden=true;fallback.hidden=false;
-  p.onload=()=>{p.hidden=false;fallback.hidden=true;};
-  p.onerror=()=>{if(p.src!==sharedAndy&&p.dataset.src===src){p.src=sharedAndy;return;}p.hidden=true;fallback.hidden=false;};
-  p.src=src;
-  if(p.complete&&p.naturalWidth){p.hidden=false;fallback.hidden=true;}
- }
+ showAndyPortrait();
  if(andyReading&&!readAndy()){andyReading=false;$('#andy-read').setAttribute('aria-pressed','false');}
 }
+function showAndyPortrait(){
+ const pose=andyPoses[andyLines[andyStep]?.pose],p=$('#andy-portrait'),fallback=$('#andy-fallback'),motion=$('#andy-motion');
+ const animated=pose&&andyMotion&&!reducedAndy.matches;
+ const src=animated?stickerHome+'andy-'+pose+'.png':stillAndy;
+ const label=animated?'Sticker-Animation pausieren':'Sticker-Animation abspielen';
+ motion.dataset.mode=animated?'pause':'play';motion.title=label;motion.setAttribute('aria-label',label);
+ if(p.dataset.src===src)return;
+ p.dataset.src=src;p.hidden=true;fallback.removeAttribute('hidden');
+ // Do not invite a pause until we actually have an animation, but keep the resume button focused and tappable.
+ motion.hidden=!(pose&&!reducedAndy.matches&&(!animated||document.activeElement===motion));
+ p.onload=()=>{
+  if(p.dataset.src!==src||!p.naturalWidth)return;
+  p.hidden=false;p.toggleAttribute('data-animated',p.src===src&&!!animated);fallback.setAttribute('hidden','');
+  motion.hidden=!pose||reducedAndy.matches||(!!animated&&p.src!==src);
+ };
+ p.onerror=()=>{
+  if(p.dataset.src!==src)return;
+  if(p.src!==stillAndy){motion.hidden=true;p.src=stillAndy;return;}
+  p.hidden=true;fallback.removeAttribute('hidden');
+ };
+ p.src=src;
+ if(p.complete&&p.naturalWidth)p.onload();
+}
+$('#andy-motion').onclick=()=>{andyMotion=!andyMotion;showAndyPortrait();};
+reducedAndy.addEventListener('change',()=>{if($('#andy-dialog').open)showAndyPortrait();});
 function playAndy(lines,after=null){
  const d=$('#andy-dialog');if(d.open)return;
  andyLines=lines;andyStep=0;andyFrom=document.activeElement;andyAfter=after;andyReading=false;
@@ -79,6 +99,8 @@ $('#andy-read').onclick=()=>{
 };
 $('#andy-dialog').addEventListener('close',()=>{
  stopAndyVoice();andyReading=false;const after=andyAfter,from=andyFrom;andyAfter=null;andyFrom=null;
+ const p=$('#andy-portrait');
+ p.onload=p.onerror=null;delete p.dataset.src;p.hidden=true;p.removeAttribute('src');$('#andy-fallback').removeAttribute('hidden');$('#andy-motion').hidden=true;
  after?.();if(from?.isConnected&&from!==document.body)from.focus({preventScroll:true});else $('#work-title').focus({preventScroll:true});
 });
 
