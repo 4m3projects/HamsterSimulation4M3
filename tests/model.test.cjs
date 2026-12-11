@@ -57,3 +57,22 @@ test('rejects invalid snapshots, including unsupported roofs',()=>{
  assert.equal(H.safe({...s,stage:4}),null);assert.equal(H.safe({...s,species:'__proto__'}),null);
  assert.equal(H.safe({...H.initial(),waterOnHouse:true}),null);
 });
+test('shop refuses the compact cage without modifying the current plan',()=>{
+ const s=H.initial(),snapshot=JSON.stringify(s);
+ assert.equal(H.enclosureOffer(s,H.offers[0],true).ok,false);
+ assert.equal(JSON.stringify(s),snapshot);
+ assert.equal(H.enclosureOffer(s,H.offers[1],true).ok,true);
+ assert.deepEqual([s.length,s.width,s.height],[120,50,50]);
+ assert.equal(s.vent,true);
+ s.species='gold';assert.equal(H.enclosureOffer(s,H.offers[1],true).ok,false);
+ assert.equal(H.enclosureOffer(s,H.offers[3],true).ok,true);
+});
+test('inventory persists without extra stock from footprint previews or moving',()=>{
+ const s=H.initial();assert.equal(H.place({...s,slots:[...s.slots]},'hazel',0),true);assert.deepEqual(s.owned,[]);
+ assert.equal(H.acquire(s,'hazel'),true);
+ assert.equal(H.place(s,'hazel',0),true);assert.equal(H.remove(s,'hazel'),true);
+ assert.deepEqual(H.safe(s).owned,['hazel']);
+ assert.equal(H.safe({...s,owned:['fake']}),null);
+ assert.deepEqual(H.safe({...s,owned:undefined,view:'right'}).owned,[]);
+ assert.equal(H.safe({...s,view:'left'}).view,'left');
+});

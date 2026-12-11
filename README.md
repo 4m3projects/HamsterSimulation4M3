@@ -1,23 +1,22 @@
 # Hamsterheim 4M3
 
-Ein Browser-Lernspiel zur Hamsterhaltung. In Kapitel 1 wählst du einen Dsungarischen Zwerghamster, einen Roborowski-Zwerghamster oder einen Goldhamster. Andy, der KI-Hamster von 4M3, erklärt, wie du Grundfläche, Höhe, Belüftung und Einrichtung planst. Wähle die Gehegegröße, platziere Zubehör auf zwölf Feldern, sichere schwere Teile und verteile erst dann die Einstreu. Größere Teile brauchen mehrere Felder. Der Napf kann aufs Mehrkammernhaus. Der Plan ist drehbar in 3D und zeigt Vorder- und Rückansicht. Die Buddelbox, Korkhöhle, Keramik- und Schieferplatte sind optional. Erst mit bestandener Checkliste zieht der Hamster ein.
+Ein Browser-Lernspiel zur Hamsterhaltung. In Kapitel 1 wählst du einen Dsungarischen Zwerghamster, einen Roborowski-Zwerghamster oder einen Goldhamster. Andy, der KI-Hamster von 4M3, erklärt, wie du Grundfläche, Höhe, Belüftung und Einrichtung planst. Wähle die Gehegegröße, platziere Zubehör auf zwölf Feldern, sichere schwere Teile und verteile erst dann die Einstreu. Größere Teile brauchen mehrere Felder. Der Napf kann aufs Mehrkammernhaus. Der Plan scrollt mit, hat Zoom, Verschieben, drehbare 3D-Ansicht und vier Seitenansichten. Im virtuellen Laden gibt es Gehege und Zubehör ohne echtes Geld. Andy erklärt Größen, Aufstellung und Selbstbau, und ein Reset benötigt eine Bestätigung. Die Buddelbox, Korkhöhle, Keramik- und Schieferplatte sind optional. Erst mit bestandener Checkliste zieht der Hamster ein.
 
 **Spielbare Beta:** <https://4m3projects.github.io/hamster-simulation/>. Einzelspieler, ohne Anmeldung und Spielserver. Die tägliche Pflege und Fütterung sind noch nicht Teil des Spiels. Das Spielmodell ist vereinfacht; die Werte sind großzügige Lernziele, keine Rechtsschwellen. Quellen und Abweichungen zwischen Pflegestellen stehen direkt im Spiel.
 
 ## Lokal laufen lassen
 
 ```sh
-python3 build.py
 python3 -m http.server 8760
 node --test tests/*.test.cjs
 ```
 
-Danach `http://localhost:8760/` öffnen. Die erzeugte Datei in `download/` ist unabhängig von der Website und auch ohne Netz spielbar.
+Danach `http://localhost:8760/` öffnen. Es gibt keinen HTML-Download. Der Spielstand ist an den Browser und die Adresse gebunden.
 
 ## Pflege und Veröffentlichung
 
-Entwicklungsstand: `index.html`, `model.js`, `app.js` und `style.css`; Spiellogik und Darstellung sind getrennt. Den Download nach Änderungen neu bauen. Hilfe und Vermittlungsquellen werden mit der Oberfläche gepflegt. Nach Tests und Pull Request nach `main` die Webdateien ins Verzeichnis `hamster-simulation/` der 4M3-Hauptseite übernehmen, Vorschau und Katalog verlinken, öffentliche Dateien prüfen.
+Entwicklungsstand: `index.html`, `model.js`, `app.js` und `style.css`; Spiellogik und Darstellung sind getrennt. Hilfe und Vermittlungsquellen werden mit der Oberfläche gepflegt. Nach Tests und Pull Request nach `main` die Webdateien ins Verzeichnis `hamster-simulation/` der 4M3-Hauptseite übernehmen, Vorschau und Katalog verlinken, öffentliche Dateien prüfen.
 
-Spielstände: gemeinsamer lokaler IndexedDB-Vertrag `4m3-game-saves`, Namespace `hamster-simulation/hamsterheim`, meist Eintrag `aktuelles-gehege`; Offline-Datei mit gesonderter Ablage. Gespeichert sind nur Hamsterart, Ansicht, Maße, gewählte Ausstattung einschließlich Stützen und Einstreu und Kapitel. Keine Identitätsdaten, keine Übertragung. Die zentrale Speicherverwaltung benötigt noch die Registrierung des Spieladapters; ein laufendes Gehege bleibt direkt im Spiel fortsetzbar. Keine fremden Spielstände werden verändert.
+Spielstände: gemeinsamer lokaler IndexedDB-Vertrag `4m3-game-saves`, Namespace `hamster-simulation/hamsterheim`, meist Eintrag `aktuelles-gehege`. Gespeichert sind nur Hamsterart, Ansicht, Maße, gewählte Ausstattung einschließlich Vorrat, Stützen, Einstreu und Kapitel. Keine Identitätsdaten, keine Übertragung. Die zentrale Speicherverwaltung benötigt noch die Registrierung des Spieladapters; ein laufendes Gehege bleibt direkt im Spiel fortsetzbar. Keine fremden Spielstände werden verändert.
 
-Andy-Bild: öffentlicher 4M3-Teambestand, in der Offline-Datei eingebettet. Gehege und Ausstattung: im Spiel gezeichnete Vektoren. Keine externen Laufzeitdienste.
+Andy-Bild: öffentlicher 4M3-Teambestand. Gehege und Ausstattung: im Spiel gezeichnete Vektoren. Keine externen Laufzeitdienste.
