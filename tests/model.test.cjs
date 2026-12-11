@@ -101,3 +101,31 @@ test('migrates completed v2 plans including inventory; unbought draft has no enc
  assert.equal(done.moved,true);assert.equal(done.purchasedHousing,true);assert.equal(done.purchasedBedding,true);
  assert.deepEqual(done.slots,old.slots);assert.deepEqual(done.owned,old.owned);
 });
+test('two separate Robo trays are separate purchase lines, footprints and counted area',()=>{
+ const s=H.initial();s.species='robo';
+ for(const id of ['cage-1','sand-tray','wheel-25','item-house','item-water','item-hide','bedding-safe'])assert.equal(H.addToCart(s,id).ok,true);
+ assert.equal(H.shoppingList(s).find(x=>x.key==='sand2').have,false);
+ assert.equal(H.orderCart(s).ok,true);
+ assert.equal(H.place(s,'sand2',3),false);
+ assert.equal(H.addToCart(s,'sand-tray-second').ok,true);assert.equal(H.orderCart(s).ok,true);
+ assert.equal(H.place(s,'sand',0),true);assert.equal(H.support(s,'sand'),true);
+ assert.equal(H.sandArea(s),1000);
+ assert.equal(H.checks(s).find(c=>c.title==='Groß genug zum Sandbaden').ok,false);
+ assert.equal(H.place(s,'sand2',3),true);assert.equal(H.support(s,'sand2'),true);
+ for(const [item,i] of [['house',1],['wheel',2],['hide',6]]){assert.equal(H.place(s,item,i),true);assert.equal(H.support(s,item),true);}
+ assert.equal(H.onRoof(s),true);assert.equal(H.sandArea(s),2000);
+ assert.deepEqual(H.layout(s).cells.map((c,i)=>c?.item==='sand2'?i:null).filter(x=>x!==null),[3,7,11]);
+ s.stage=3;assert.equal(H.spread(s),true);
+ assert.equal(H.remove(s,'sand2'),true);assert.equal(H.sandArea(s),1000);assert.equal(H.spread(s),false);
+ assert.equal(H.addToCart(s,'sand-tray-extra').ok,true);assert.equal(H.orderCart(s).ok,true);
+ assert.equal(H.place(s,'sand3',6),false);assert.equal(H.place(s,'sand3',3),true);assert.equal(H.sandArea(s),1400);
+ assert.equal(H.spread(s),false);
+});
+test('absolute Robo sand area does not increase with a larger enclosure; extra sand is optional',()=>{
+ const s=H.initial();s.species='robo';
+ for(const id of ['cage-4','sand-tray','sand-tray-second','sand-tray-extra'])assert.equal(H.addToCart(s,id).ok,true);
+ H.orderCart(s);assert.equal(H.place(s,'sand',0),true);assert.equal(H.place(s,'sand2',3),true);
+ assert.equal(H.sandArea(s),2000);assert.equal(H.checks(s).find(c=>c.title==='Groß genug zum Sandbaden').ok,true);
+ assert.equal(H.place(s,'sand3',1),true);assert.equal(H.sandArea(s),2400);
+ assert.equal(H.checks(s).find(c=>c.title==='Groß genug zum Sandbaden').ok,true);
+});
