@@ -6,9 +6,9 @@ root=Path(__file__).parent
 html=(root/'index.html').read_text()
 html=html.replace('<html lang="de">','<html lang="de" data-offline>')
 css=(root/'style.css').read_text()
-html=html.replace('<link rel="stylesheet" href="style.css?v=1">','<style>'+css+'</style>')
+html=html.replace('<link rel="stylesheet" href="style.css?v=2">','<style>'+css+'</style>')
 for name in ['shared/saved-games.js','model.js','app.js']:
-    html=html.replace(f'<script defer src="{name}?v=1"></script>','')
+    html=html.replace(f'<script defer src="{name}?v=2"></script>','')
     code=(root/name).read_text().replace('</script','<\\/script')
     html=html.replace('</body>','<script>'+code+'</script>\n</body>',1)
 art=base64.b64encode((root/'assets/andy.webp').read_bytes()).decode('ascii')
