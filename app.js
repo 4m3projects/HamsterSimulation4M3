@@ -167,6 +167,21 @@ function guide(){
  'Geschafft! Jetzt kann dein Hamster in Ruhe sein neues Zuhause erkunden. Wenn mal ein echter Hamster einziehen soll, besprich den Plan vorher mit seiner Pflegestelle.'
  ][s.stage];
 }
+function sandGuide(){
+ const robo=s.species==='robo';
+ const box=el('aside',undefined,'sand-guide');box.setAttribute('aria-label','Andy erklärt: Warum Sand wichtig ist');
+ box.append(el('strong','Andy erklärt: Warum Sand wichtig ist'),
+  el('p','Im Sand kann sich der Hamster wälzen und sein Fell pflegen. Die tiefe, grabfähige Einstreu braucht er trotzdem für seine Gänge.'));
+ if(robo){
+  box.append(el('p','Sand ist für Roborowskis ein natürlicher Untergrund. Deshalb planen wir im Spiel mindestens 2.000 cm² Sandfläche ein. Zwei getrennt aufgestellte Schalen mit je 25 × 40 cm reichen dafür; mehr Sandfläche ist freiwillig.'));
+  const current=H.sandArea(s);
+  box.append(el('p',`Aufgestellt: ${current.toLocaleString('de-DE')} cm² · Spielziel: 2.000 cm²`,'sand-target'));
+  const gauge=el('progress');gauge.max=2000;gauge.value=Math.min(current,2000);gauge.setAttribute('aria-label','Aufgestellte Sandfläche im Verhältnis zum Spielziel');box.append(gauge);
+  const a=el('a','Pflegestelle: Warum Roborowskis mehr Sandfläche nutzen');
+  a.href='https://www.hamsterhilfe-suedwest.net/optimale-haltung-fuer-roborowski-zwerghamster/';a.target='_blank';a.rel='noopener';box.append(a);
+ }
+ return box;
+}
 function itemHint(item){
  const size=H.itemSize(s,item);
  if(item==='wheel')return `${H.furniture.wheel.tip} Für diese Art: mindestens ${H.species[s.species].wheel} cm Innendurchmesser. Lass vor dem Rad Platz zum Einsteigen.`;
@@ -203,7 +218,9 @@ function openEquipment(item){
  if(idx>=0&&H.heavy.includes(item))actions.append(button(s.supports.includes(item)?'Stützen stehen':'Auf Stützen stellen',()=>{H.support(s,item);refresh();$('#dialog').close();}),button('Stütze selber bauen',()=>switchDialog(()=>openWorkshop(item))));
  if(item==='water'&&have&&s.slots.includes('house'))actions.append(button('Napf aufs Haus stellen',()=>{H.onRoof(s);refresh();$('#dialog').close();}));
  if(idx>=0||item==='water'&&s.waterOnHouse)actions.append(button('Entfernen',()=>{H.remove(s,item);refresh();$('#dialog').close();}));
- body.append(note,equipmentFields(item),actions);
+ if(['sand','sand2','sand3'].includes(item))body.append(sandGuide());
+ else body.append(note);
+ body.append(equipmentFields(item),actions);
  if(item==='hazel'){
   const source=el('a','Pflegestelle: Holzzubehör reinigen');source.href='https://www.hamsternestnordwest-auffangstation.de/hamstergehege-reinigen/';source.target='_blank';source.rel='noopener';body.append(source);
  }
@@ -269,10 +286,7 @@ function openShop(tab){
    order.id='place-order';order.className='order';order.disabled=!s.cart.length;
    footer.append(el('span',s.cart.length+' im Warenkorb'),order);
   }else{
-   if(which==='sand'){
-    const a=el('p',s.species==='robo'?'Sand bleibt von der Buddeleinstreu getrennt. Für den Robo sind im Spiel mindestens 2.000 cm² Sandfläche vorgesehen. Bestelle zwei Schalen mit je 25 × 40 cm und stelle sie getrennt auf. Eine große Sandzone geht auch, mehr Sand ist freiwillig.':'Wähle eine ausreichend große Schale. Das Sandbad ist zum Wälzen, die Einstreu zum Gängegraben.','shop-note');
-    items.append(a);
-   }
+   if(which==='sand')items.append(sandGuide());
    for(const p of Object.values(H.products).filter(x=>x.category===which&&!x.legacy&&(s.species==='robo'||!(x.roboOnly||x.sandSize==='tray')))){
     const card=el('article',undefined,'shop-card');
     const have=H.bought(s,p),pending=s.cart.includes(p.id);
